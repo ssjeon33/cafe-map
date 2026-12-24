@@ -9,6 +9,7 @@ const I={
  ramen:'<path d="M3 12h18c0 4-3 7-6 8H9c-3-1-6-4-6-8zM8 8c0-2 1.5-2 1.5-4M12.5 8c0-2 1.5-2 1.5-4"/>',
  izakaya:'<path d="M6 8h9v12H6zM15 11h3a1.500 1.500 0 0 1 1.500 1.500v3A1.500 1.500 0 0 1 18 17h-3M6 8a2.500 2.500 0 0 1 1-4.500 3 3 0 0 1 5.500 0A2.300 2.300 0 0 1 15 8M9 12v4M12 12v4"/>',
  cafe:'<path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h1.500a2.500 2.500 0 0 1 0 5H17M9 3.500v3M13 3.500v3"/>',
+ eve:'<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
  diner:'<path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2 5v14M22 5v14"/>',
  meal:'<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 3c-2 2-2.500 5-2.500 9H17zM17 12v9"/>',
  station:'<path d="M6 4h12v12H6zM6 10h12M9 13v.01M15 13v.01M8 20l2-4M16 20l-2-4"/>',
@@ -42,16 +43,17 @@ const dtxt=m=>m>=60?`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`:`${m}분
 const short=p=>p.base&&p.id==='hotel'?'우리 숙소':p.area?`열차로 <b>약 ${dtxt(p.b)}</b>`:p.w&&p.w<=30?`도보 <b>${p.w}분</b>`:`택시 <b>${p.t}분</b>`;
 const mins=p=>p.area?p.b:p.w&&p.w<=30?p.w:(p.t||0)+20;
 
-const shown=()=>PLACES.filter(p=>S.cat==='all'?true:S.cat==='star'?S.must.has(p.id)||S.want.has(p.id):S.cat==='meal'?meal(p)&&(S.sub==='all'||p.cat===S.sub)&&(S.zone==='all'||p.z===S.zone):p.cat===S.cat);
+const shown=()=>PLACES.filter(p=>S.cat==='all'?true:S.cat==='star'?S.must.has(p.id)||S.want.has(p.id):S.cat==='eve'?!!p.eve:S.cat==='meal'?meal(p)&&(S.sub==='all'||p.cat===S.sub)&&(S.zone==='all'||p.z===S.zone):p.cat===S.cat);
 const planKey=()=>S.day===1?S.plan:S.day<0?0:S.day;
 
 function card(p){const shut=S.day>=0&&p.d[S.day]==='closed',both=S.want.has(p.id)&&S.friend.has(p.id),fr=S.friend.has(p.id);
- return `<article class="card${shut?' shut':''}"><button class="go" data-id="${p.id}"><div class="ph"><img src="thumbs/${p.id}.webp" alt="" loading="lazy" width="480" height="360">${shut?'<span class="tag">휴무</span>':S.must.has(p.id)?'<span class="tag">꼭 가기</span>':''}</div><h3>${p.n}</h3>${meal(p)&&p.z!=='city'?`<p class="zn">${ZONES[p.z]} 근처</p>`:''}<p class="mv">${short(p)}</p>${both?'<p class="both">둘 다 찜했어요</p>':fr?'<p class="both">친구가 찜했어요</p>':''}<div class="dd">${p.d.map((d,i)=>`<span>${28+i} ${st(d)}</span>`).join('')}</div></button><button class="heart" data-want="${p.id}" aria-pressed="${S.want.has(p.id)}" aria-label="${p.n} 찜">${svg('heart')}</button>${S.cat==='star'?`<button class="addm" data-must="${p.id}" aria-pressed="${S.must.has(p.id)}">${S.must.has(p.id)?'꼭 가기에서 빼기':'꼭 가기에 추가'}</button>`:''}</article>`}
+ return `<article class="card${shut?' shut':''}"><button class="go" data-id="${p.id}"><div class="ph"><img src="thumbs/${p.id}.webp" alt="" loading="lazy" width="480" height="360">${shut?'<span class="tag">휴무</span>':S.must.has(p.id)?'<span class="tag">꼭 가기</span>':''}</div><h3>${p.n}</h3>${meal(p)&&p.z!=='city'?`<p class="zn">${ZONES[p.z]} 근처</p>`:''}<p class="mv">${short(p)}</p>${p.eve?`<p class="ev">${svg('eve')}${p.eve}</p>`:''}${both?'<p class="both">둘 다 찜했어요</p>':fr?'<p class="both">친구가 찜했어요</p>':''}<div class="dd">${p.d.map((d,i)=>`<span>${28+i} ${st(d)}</span>`).join('')}</div></button><button class="heart" data-want="${p.id}" aria-pressed="${S.want.has(p.id)}" aria-label="${p.n} 찜">${svg('heart')}</button>${S.cat==='star'?`<button class="addm" data-must="${p.id}" aria-pressed="${S.must.has(p.id)}">${S.must.has(p.id)?'꼭 가기에서 빼기':'꼭 가기에 추가'}</button>`:''}</article>`}
 const legend=`<div class="legend">${Object.keys(ST).map(k=>`<span>${st(k)}${k==='ok'?'영업 확인':k==='usual'?'평소 영업일, 연말 미확인':k==='warn'?'정보 엇갈림':'휴무'}</span>`).join('')}</div>`;
 function vList(){let a=shown().filter(p=>S.cat!=='all'||p.cat!=='base');if(S.day>=0)a.sort((x,y)=>(x.d[S.day]==='closed')-(y.d[S.day]==='closed'));if(S.near)a=[...a].sort((x,y)=>mins(x)-mins(y));
  const open=S.day>=0?a.filter(p=>p.d[S.day]!=='closed').length:a.length;
  const G=(k,n,b,c)=>b.length?`<h2 style="--c:${c}">${svg(k)}${n}</h2><div class="grid">${b.map(card).join('')}</div>`:'';
  if(S.cat==='star'){const m=a.filter(p=>S.must.has(p.id)),w=a.filter(p=>!S.must.has(p.id));return legend+G('star','꼭 가기',m,'#d8412a')+(m.length?'':'<p class="empty">꼭 가기로 정한 곳이 없어요.</p>')+(w.length?`<h2 style="--c:#d8412a">${svg('heart')}찜한 곳</h2><p class="hint">가기로 정했으면 꼭 가기에 추가하세요.</p><div class="grid">${w.map(card).join('')}</div>`:'<p class="empty">장소를 열고 "꼭 가기에 추가"를 누르면 여기에 모여요. 고민 중인 곳은 하트로 찜해두세요.</p>')}
+ if(S.cat==='eve'){const o=['donki','ouland','illum','aeoneki','superfreaks','aeonmall','hobbyoff','mizuki'];a.sort((x,y)=>o.indexOf(x.id)-o.indexOf(y.id));return `<div class="tools"><p>저녁 6시 이후 갈 수 있는 관광·쇼핑 ${a.length}곳</p></div><p class="hint">늦게까지 하는 순서예요. 식당은 "식사"에서 보세요.</p>${legend}`+G('eve','요나고 시내',a.filter(p=>p.z==='city'),'#5b3f8c')+G('eve','사카이미나토, 열차 44분',a.filter(p=>p.z!=='city'),'#5b3f8c')}
  const inMeal=PLACES.filter(meal),row=(at,cur,L,lb)=>`<div class="subs" role="group" aria-label="${lb}">${L.map(([k,n,c])=>`<button data-${at}="${k}" aria-pressed="${cur===k}" ${c?'':'disabled'}>${n}<small>${c}</small></button>`).join('')}</div>`;
  const cnt=(z,c)=>inMeal.filter(p=>(z==='all'||p.z===z)&&(c==='all'||p.cat===c)).length;
  const subs=S.cat==='meal'?row('zone',S.zone,[['all','모든 지역',cnt('all','all')],...Object.keys(ZONES).map(z=>[z,ZONES[z],cnt(z,'all')])],'지역')+row('sub',S.sub,[['all','모든 메뉴',cnt(S.zone,'all')],...MEALS.map(k=>[k,CATS[k].n,cnt(S.zone,k)])],'메뉴'):'';
@@ -79,7 +81,7 @@ function vOne(p){const c=CATS[p.cat],B=[];
  <button class="btn want" data-want="${p.id}" aria-pressed="${S.want.has(p.id)}">${S.want.has(p.id)?'찜했어요':'찜하기'}</button><button class="btn" data-been="${p.id}" aria-pressed="${S.been.has(p.id)}">${S.been.has(p.id)?'다녀왔어요 ✓':'다녀왔어요'}</button></div>
  ${near(p)}${p.src?`<a class="src" target="_blank" rel="noopener" href="${esc(p.src)}">영업 정보 출처</a>`:''}`}
 function vPlan(){const k=planKey(),P=PLANS[k],i=S.day<0?0:S.day;
- return `<div class="phead"><strong>${DL[i]}, ${P.t}</strong><span>${P.s}</span></div>${S.day===1?`<div class="seg"><button data-plan="1a" aria-pressed="${S.plan==='1a'}">시장 + 코난 마을</button><button data-plan="1b" aria-pressed="${S.plan==='1b'}">시장 + 온천, 여유</button></div>`:''}
+ return `<div class="phead"><strong>${DL[i]}, ${P.t}</strong><span>${P.s}</span></div>${S.day===1?`<div class="seg"><button data-plan="1a" aria-pressed="${S.plan==='1a'}">요괴거리·시장 + 코난</button><button data-plan="1b" aria-pressed="${S.plan==='1b'}">요괴거리·시장 + 온천</button></div>`:''}
  <ol class="line">${P.items.map((a,n)=>{const p=by[a[1]];return `<li><button data-id="${p.id}"><span class="num" style="--c:${CATS[p.cat].c}">${n+1}</span><h3>${p.n}</h3><time>${a[0]}</time><p>${a[2]}</p></button></li>`}).join('')}</ol>${S.day<0?'<p class="foot">위에서 29일이나 30일을 누르면 그날 일정이 나와요.</p>':''}`}
 const TODO=['출발 전에 대게 집과 이자카야 전화 예약. 연말이라 자리가 빨리 차요','코난 박물관 입장권 온라인 예매 (29일, e-tix.jp/gamf)','28일 밤 구글 지도에서 수산물 직판센터 29일 영업 다시 확인','방풍 겉옷과 접이식 우산. 28~30일은 비나 눈 예보가 섞여 있어요','현금 챙기기. 카드가 안 되는 작은 식당이 있어요','온천용 샴푸·비누·수건'];
 function vInfo(){return `<div class="phead"><strong>지금 일정이면 패스는 안 사도 돼요</strong><span>1인 기준, 2026년 12월 24일 조사</span></div>
@@ -94,7 +96,7 @@ function render(keep){const t=body.scrollTop;body.innerHTML=S.sel?vOne(by[S.sel]
  $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));$$('.days button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.day===S.day)));$$('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===S.cat)));syncPins();$('#chips').hidden=!chipsOn();if(S.snap==='full')setVis(snapH('full'))}
 
 // 칩
-$('#chips').innerHTML=[['all','전체','#17343f','all'],['star','꼭 가기·찜','#d8412a','star'],['meal','식사','#d8412a','meal'],...Object.entries(CATS).filter(([k,v])=>k!=='base'&&!v.big).map(([k,v])=>[k,v.n,v.c,k])].map(([k,n,c,i])=>`<button class="chip" data-cat="${k}" style="--c:${c}">${svg(i)}${n}</button>`).join('');
+$('#chips').innerHTML=[['all','전체','#17343f','all'],['star','꼭 가기·찜','#d8412a','star'],['meal','식사','#d8412a','meal'],['eve','저녁 6시 이후','#5b3f8c','eve'],...Object.entries(CATS).filter(([k,v])=>k!=='base'&&!v.big).map(([k,v])=>[k,v.n,v.c,k])].map(([k,n,c,i])=>`<button class="chip" data-cat="${k}" style="--c:${c}">${svg(i)}${n}</button>`).join('');
 
 // 핀
 const pins=$('#pins'),PE={};for(const p of PLACES){const e=document.createElement('div');e.className='pin'+(p.base?' base':'');e.style.setProperty('--c',CATS[p.cat].c);e.innerHTML=`<button data-pin="${p.id}" aria-label="${p.n}" tabindex="-1">${svg(ico(p))}</button><em>${p.n}</em>`;pins.append(e);PE[p.id]={e,b:$('button',e),w:p.n.length*11+8,k:''}}
@@ -128,7 +130,7 @@ const setView=k=>{$$('#views button').forEach(b=>b.setAttribute('aria-pressed',S
 let keepTop=0;
 function select(id){if(!S.sel&&id)keepTop=body.scrollTop;S.sel=id;if(id){if(S.snap!=='half'&&!wide.matches)snap('half');setView('');W?.setRoute(id);W?.focus(id);render()}else{W?.setRoute(null);render();body.scrollTop=keepTop}}
 const ZV={all:'city'};
-const regionOf=c=>c==='star'&&shown().length&&shown().every(p=>p.area==='saka')||c==='market'?'saka':c==='meal'?'city':'all';
+const regionOf=c=>c==='eve'?'eve':c==='star'&&shown().length&&shown().every(p=>p.area==='saka')||c==='market'?'saka':c==='meal'?'city':'all';
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.want){const s=S.want;s.has(d.want)?s.delete(d.want):s.add(d.want);save('want');render(true);const n=$(`[data-want="${d.want}"]`,body);n?.focus({preventScroll:true});return}
  if(d.been){const s=S.been;s.has(d.been)?s.delete(d.been):s.add(d.been);save('been');render(true);return}

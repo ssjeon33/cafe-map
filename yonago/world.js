@@ -60,6 +60,7 @@ export const MODELS = {
   hobby(){const g=G(box(3,1.5,2.2,0xf6f4ef,0,0,0),box(3.2,.45,2.4,0xc23f86,0,1.4,0),box(2.2,.85,.06,P.glass,0,.15,1.12));const r=robot(1.35);r.position.set(-.7,1.85,0);const b=ball(.42,0xf3f3f0,.8,2.25,0),t=ball(.425,P.red,.8,2.27,0,1,1,1);b.scale.y=1;t.scale.set(1.01,1.01,1.01);const q=cyl(.44,.44,.07,P.dark,.8,2.22,0,20);g.add(r,cyl(.42,.42,.3,0xf3f3f0,.8,1.85,0,20,{flatShading:false}),ball(.42,0xf0c02f,.8,2.15,0,1,1,1),q);return g;},
   mystery(){const g=G(box(4.4,1.7,2.6,0xf3ead8,0,0,0),box(4.6,.22,2.8,0x9b3a34,0,1.7,0),box(1.5,2.5,1.6,0xe3d3b4,-1.1,0,.75),roof(1.9,.8,1.9,0x9b3a34,-1.1,2.5,.75),box(1.7,.9,.06,P.glass,1,.3,1.32));windows(g,4.4,1.7,2.6,1,5,.6);
     const r=new THREE.Mesh(new THREE.TorusGeometry(.72,.13,10,36),M(0x34424a,{flatShading:false}));r.position.set(1,3,0);const l=cyl(.66,.66,.06,P.glass,0,0,0,30,{flatShading:false});l.rotation.x=Math.PI/2;l.position.set(1,3,0);const h=cyl(.12,.15,1.1,P.wood,0,0,0,10);h.rotation.z=.75;h.position.set(1.95,2.12,0);r.castShadow=true;g.add(r,l,h);return g;},
+  illum(){const g=G(box(6,.06,1.5,0xe6e0d4,0,0,0));for(let i=0;i<5;i++)for(const z of[-1.05,1.05]){const x=-2.4+i*1.2;g.add(cyl(.06,.09,.8,P.wood,x,0,z,6));const c=ball(.46,0xd9a93a,x,1.15,z,1,1.25,1);g.add(c);for(let k=0;k<8;k++){const a=k*2.4,y=.75+k*.12,r=.47*Math.sin(Math.PI*(k+1)/9.5)+.03;const l=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xfff3b8}));l.position.set(x+Math.cos(a)*r,y,z+Math.sin(a)*r);g.add(l);}}return g;},
   conanstreet(){const g=G(box(6.4,.06,1.3,0xe6d3bd,0,0,0));const cs=[0xb5563f,0xe9dcc0,0x8b4a3c,0xd9c39a,0xa9614a];for(let i=0;i<5;i++){const x=-2.5+i*1.25,t=1+(i%2)*.4;g.add(box(1.1,t,.95,cs[i],x,0,-1.3),roof(1.24,.5,1.1,0x4a3f45,x,t,-1.3),box(.6,.4,.05,P.glass,x,.25,-.8),box(1,.09,.4,[0x4459bd,P.red][i%2],x,.75,-.65));}
     for(let i=0;i<4;i++){const x=-2.4+i*1.6;g.add(cyl(.2,.24,.3,P.rock,x,0,1,10),cyl(.11,.16,.4,0x9a7a45,x,.3,1,10),ball(.13,0x9a7a45,x,.82,1));}return g;},
   // ── 음식 (카드 그림용)
@@ -124,7 +125,7 @@ export function createWorld(canvas,{reduced=false}={}){
 
   // 모형 놓기
   const spots=new THREE.Group();scene.add(spots);const steam=[],anchors={};
-  const scaleOf={hotel:1.15,station:1,dune:1,castle:1,ruins:.95,store:.9,garden:1.05,street:.85,conanstreet:.72,mystery:.85};
+  const scaleOf={hotel:1.15,station:1,dune:1,castle:1,ruins:.95,store:.9,garden:1.05,street:.85,illum:.5,conanstreet:.72,mystery:.85};
   const rc={crab:0xd8412a,sea:0x1c7fb0,meat:0x9b3558,udon:0xa86c08,ramen:0xb5541f,izakaya:0x7a4a86,cafe:0x7b5a3c,diner:0x3f7a58,shop:0x6d5bb5,figure:0xc23f86};
   for(const p of PLACES){let g,top=1.9;
     if(p.cat==='market')g=MODELS.market();else if(p.model)g=MODELS[p.model]();
@@ -173,7 +174,7 @@ export function createWorld(canvas,{reduced=false}={}){
   function flyTo(x,z,dist,az=-.32,pol=.83,ms=1100){const tg=new THREE.Vector3(x,0,z);const p=new THREE.Vector3(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(dist).add(tg);if(reduced||!ms){ctl.target.copy(tg);cam.position.copy(p);ctl.update();fly=null;}else fly={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:tg,t:0,T:ms/1000};kick();}
   // 화면에 담을 가로·세로 크기에 맞춰 거리 계산
   const fit=(w,d)=>{const vh=Math.max(120,Hh-pad.b-pad.t),vw=Math.max(200,W-pad.l),f=Math.tan(cam.fov*Math.PI/360)*2;return Math.max(w/(f*vw/Hh),d*.8/(f*vh/Hh));};
-  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36],trip:[8,-20,84,56],air:[-20,-26.5,14,14],conan:[40.6,-9.4,20,12],dune:[80.5,-9.5,20,14],kura:[55.5,5.5,17,12],matsue:[-52.4,-7.6,12,12],adachi:[-32.5,15.5,13,11]};
+  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36],trip:[8,-20,84,56],eve:[5,-8,42,42],air:[-20,-26.5,14,14],conan:[40.6,-9.4,20,12],dune:[80.5,-9.5,20,14],kura:[55.5,5.5,17,12],matsue:[-52.4,-7.6,12,12],adachi:[-32.5,15.5,13,11]};
   const view=(k,ms)=>{const v=VIEWS[k];flyTo(v[0],v[1],fit(v[2],v[3]),k==='all'?-.12:-.28,k==='all'?.78:.84,ms);};
   const focus=(id)=>{const p=byId[id];flyTo(p.pos[0],p.pos[1],fit(p.model||p.cat==='market'?22:17,p.model||p.cat==='market'?20:15));};
 
