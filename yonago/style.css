@@ -12,12 +12,11 @@ button,a{font:inherit;color:inherit}button{border:0;background:none;cursor:point
 :focus-visible{outline:3px solid #1c7fb0;outline-offset:2px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #stage{position:fixed;inset:0}
-#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#map:active{cursor:grabbing}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#map:active{cursor:grabbing}#map.hit{cursor:pointer}
 #nogl{position:absolute;top:34%;left:24px;right:24px;text-align:center;color:var(--sub)}
 #pins{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .pin{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-.pin button{position:absolute;pointer-events:auto;left:-17px;top:-40px;width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);transform-origin:50% 118%;background:var(--c);box-shadow:0 3px 8px rgba(23,52,63,.32),inset 0 0 0 2.5px #fff;color:#fff;transition:transform .18s cubic-bezier(.2,1.4,.4,1),opacity .18s;display:grid;place-items:center}
-.pin button::after{content:"";position:absolute;inset:-6px}
+.pin button{position:absolute;pointer-events:none;left:-17px;top:-40px;width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);transform-origin:50% 118%;background:var(--c);box-shadow:0 3px 8px rgba(23,52,63,.32),inset 0 0 0 2.5px #fff;color:#fff;transition:transform .18s cubic-bezier(.2,1.4,.4,1),opacity .18s;display:grid;place-items:center}
 .pin svg{width:18px;height:18px;transform:rotate(45deg)}
 .pin b{transform:rotate(45deg);font-weight:800;font-size:16px}
 .pin em{position:absolute;top:0;left:0;transform:translate(-50%,3px);font:700 12px/1.2 Paperlogy,sans-serif;white-space:nowrap;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 5px #fff;opacity:0;transition:opacity .15s}
@@ -25,6 +24,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .pin.dot button{transform:rotate(-45deg) scale(.38)}.pin.dot svg,.pin.dot b{opacity:0}
 .pin.off button{opacity:.45;filter:saturate(.2)}
 .pin.gone{display:none}
+.pin.base{z-index:3}.pin.base button{width:40px;height:40px;left:-20px;top:-47px;border-radius:13px;transform:none;transform-origin:50% 100%}.pin.base svg,.pin.base b{transform:none}.pin.base svg{width:22px;height:22px}.pin.base em{font-size:13px;font-weight:800;background:var(--ink);color:#fff;text-shadow:none;padding:2px 8px;border-radius:8px}.pin.base.sel button{transform:scale(1.15)}
 .pin.sel{z-index:9}.pin.sel button{transform:rotate(-45deg) scale(1.32)}.pin.sel em{opacity:1;font-size:14px;background:#fff;padding:4px 9px;border-radius:9px;box-shadow:var(--sh);text-shadow:none;top:4px}
 
 #top{position:fixed;z-index:5;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none}
@@ -103,3 +103,10 @@ table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}td{pad
   #views{left:calc(50% + 220px);bottom:26px}.full #views{opacity:1;pointer-events:auto}#toast{top:26px;left:calc(50% + 220px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}.subs::-webkit-scrollbar{display:none}
+.subs button{flex:none;min-height:38px;padding:0 13px;border-radius:12px;background:var(--soft);font-weight:600;font-size:14px;white-space:nowrap}.subs button small{font-size:12.5px;color:var(--sub);margin-left:3px}.subs [aria-pressed=true]{background:var(--ink);color:#fff}.subs [aria-pressed=true] small{color:#c9d8dc}
+.addm{width:100%;min-height:40px;margin-top:9px;border-radius:12px;background:var(--soft);font-weight:700;font-size:13.5px}.addm[aria-pressed=true]{color:var(--sub);font-weight:600}
+.btn.must{grid-column:1/-1}.btn.must[aria-pressed=true]{background:var(--nobg);color:var(--no)}
+.hint{color:var(--sub);font-size:14px;margin:-4px 0 12px}
+@media(min-width:900px){.subs{flex-wrap:wrap}}

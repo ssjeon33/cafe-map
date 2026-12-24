@@ -58,7 +58,16 @@ export const MODELS = {
     const s=[];for(let i=0;i<4;i++){const p=ball(.3,0xffffff,-.6+i*.4,1,(i%2)*.5-.2,1,1,1,{transparent:true,opacity:.6,flatShading:false});p.castShadow=false;p.userData.steam=i*.8;s.push(p);}g.add(...s);return g;},
   store(){const g=G(box(3.6,1.8,2.4,0xf0ead9,0,0,0),box(3.8,.7,2.6,0xeebc2d,0,1.4,0),box(2.4,.42,.08,P.dark,0,1.55,1.34),box(2.4,.9,.06,P.glass,0,.1,1.22));for(let i=0;i<3;i++)g.add(box(.28,.05,.55,P.white,-1.1+i*1.1,0,2));return g;},
   hobby(){const g=G(box(3,1.5,2.2,0xf6f4ef,0,0,0),box(3.2,.45,2.4,0xc23f86,0,1.4,0),box(2.2,.85,.06,P.glass,0,.15,1.12));const r=robot(1.35);r.position.set(-.7,1.85,0);const b=ball(.42,0xf3f3f0,.8,2.25,0),t=ball(.425,P.red,.8,2.27,0,1,1,1);b.scale.y=1;t.scale.set(1.01,1.01,1.01);const q=cyl(.44,.44,.07,P.dark,.8,2.22,0,20);g.add(r,cyl(.42,.42,.3,0xf3f3f0,.8,1.85,0,20,{flatShading:false}),ball(.42,0xf0c02f,.8,2.15,0,1,1,1),q);return g;},
+  mystery(){const g=G(box(4.4,1.7,2.6,0xf3ead8,0,0,0),box(4.6,.22,2.8,0x9b3a34,0,1.7,0),box(1.5,2.5,1.6,0xe3d3b4,-1.1,0,.75),roof(1.9,.8,1.9,0x9b3a34,-1.1,2.5,.75),box(1.7,.9,.06,P.glass,1,.3,1.32));windows(g,4.4,1.7,2.6,1,5,.6);
+    const r=new THREE.Mesh(new THREE.TorusGeometry(.72,.13,10,36),M(0x34424a,{flatShading:false}));r.position.set(1,3,0);const l=cyl(.66,.66,.06,P.glass,0,0,0,30,{flatShading:false});l.rotation.x=Math.PI/2;l.position.set(1,3,0);const h=cyl(.12,.15,1.1,P.wood,0,0,0,10);h.rotation.z=.75;h.position.set(1.95,2.12,0);r.castShadow=true;g.add(r,l,h);return g;},
+  conanstreet(){const g=G(box(6.4,.06,1.3,0xe6d3bd,0,0,0));const cs=[0xb5563f,0xe9dcc0,0x8b4a3c,0xd9c39a,0xa9614a];for(let i=0;i<5;i++){const x=-2.5+i*1.25,t=1+(i%2)*.4;g.add(box(1.1,t,.95,cs[i],x,0,-1.3),roof(1.24,.5,1.1,0x4a3f45,x,t,-1.3),box(.6,.4,.05,P.glass,x,.25,-.8),box(1,.09,.4,[0x4459bd,P.red][i%2],x,.75,-.65));}
+    for(let i=0;i<4;i++){const x=-2.4+i*1.6;g.add(cyl(.2,.24,.3,P.rock,x,0,1,10),cyl(.11,.16,.4,0x9a7a45,x,.3,1,10),ball(.13,0x9a7a45,x,.82,1));}return g;},
   // ── 음식 (카드 그림용)
+  f_izakaya(){const g=G(box(3.4,.18,2,0x8a5f3d,0,0,0));const b=cyl(.42,.36,1.15,0xf0b338,-1,.18,-.2,20,{transparent:true,opacity:.92,flatShading:false});g.add(b,cyl(.45,.42,.28,0xfffdf6,-1,1.33,-.2,20,{flatShading:false}));const h=new THREE.Mesh(new THREE.TorusGeometry(.27,.07,8,20,3.3),M(0xe4ecec,{flatShading:false}));h.position.set(-1.38,.8,-.2);h.rotation.z=1.5;g.add(h);
+    g.add(box(1.7,.09,1.1,0x35505a,.65,.18,.3));for(let i=0;i<3;i++){const z=.0+i*.32;const k=cyl(.025,.025,1.7,0xe8cf9a,0,0,0,6);k.rotation.z=Math.PI/2;k.position.set(.75,.42,z);g.add(k);for(let n=0;n<4;n++)g.add(box(.24,.2,.2,n%2?0x79b35a:0x9a5230,.2+n*.3,.32,z));}
+    const l=ball(.42,P.red,1.15,1.75,-.75,1,1.2,1);g.add(l,cyl(.2,.2,.1,P.dark,1.15,2.2,-.75,14),cyl(.2,.2,.1,P.dark,1.15,1.2,-.75,14),cyl(.05,.05,2.4,P.dark,1.72,.1,-.75,8),box(.7,.06,.06,P.dark,1.42,2.42,-.75));return g;},
+  f_cafe(){const g=G(cyl(1.15,.85,.12,P.white,-.55,0,.1,36,{flatShading:false}),cyl(.66,.46,.75,P.white,-.55,.12,.1,30,{flatShading:false}),cyl(.58,.58,.03,0x6b3f26,-.55,.85,.1,30,{flatShading:false}),ball(.2,0xf4e3cc,-.55,.87,.1,1.1,.15,1));const h=new THREE.Mesh(new THREE.TorusGeometry(.24,.07,8,20),M(P.white,{flatShading:false}));h.position.set(-1.22,.52,.1);g.add(h);
+    g.add(cyl(.8,.6,.1,0xbfd6d2,1.15,0,.25,30,{flatShading:false}),cyl(.36,.48,.5,0xf2d48a,1.15,.1,.25,24,{flatShading:false}),cyl(.37,.36,.09,0x8a4b22,1.15,.58,.25,24,{flatShading:false}),ball(.13,0xfffdf6,1.15,.74,.25),ball(.09,P.red,1.15,.88,.25));return g;},
   f_crab(){const g=G(cyl(1.9,1.5,.2,0x2d3f47,0,0,0,40,{flatShading:false}),cyl(1.7,1.7,.03,0x3a515a,0,.19,0,40));const c=crab(1.35);c.position.y=.22;g.add(c);g.add(ball(.26,0xf2d34b,-1.15,.36,.95,1.2,.8,.9),box(.5,.05,.3,P.tree,1.1,.23,1,));return g;},
   f_sushi(){const g=G(box(3.6,.16,1.7,0xb98a5b,0,.2,0),box(.16,.2,1.5,0x9c7147,-1.2,0,0),box(.16,.2,1.5,0x9c7147,1.2,0,0));const c=[0xef7f55,0xc93a3f,0xf4efe6,0xf0c04a];for(let i=0;i<4;i++){const x=-1.25+i*.83;const r=ball(.36,0xfffdf6,x,.56,0,.8,.62,1.45),t=ball(.38,c[i],x,.8,0,.92,.36,1.6);g.add(r,t);if(i==3)g.add(box(.74,.36,.16,0x24352f,x,.5,0));else for(let k=0;k<3;k++){const l=box(.6,.02,.04,0xffffff,x,.93,-.28+k*.26,{transparent:true,opacity:.6});l.rotation.y=.35;l.castShadow=false;g.add(l);}}return g;},
   f_meat(){const g=G(cyl(1.75,1.35,.75,0x3a3f42,0,0,0,36,{flatShading:false}),cyl(1.55,1.55,.05,0xff7a3a,0,.6,0,30,{emissive:0xe2491c,emissiveIntensity:.8}));for(let i=-6;i<=6;i++){const x=i*.235,l=2*Math.sqrt(Math.max(0,2.6-x*x));g.add(box(.05,.05,l,0x8f979a,x,.78,0));}
@@ -113,8 +122,8 @@ export function createWorld(canvas,{reduced=false}={}){
 
   // 모형 놓기
   const spots=new THREE.Group();scene.add(spots);const steam=[],anchors={};
-  const scaleOf={hotel:1.15,station:1,dune:1,castle:1,ruins:.95,store:.9,garden:1.05,street:.85};
-  const rc={crab:0xd8412a,sea:0x1c7fb0,meat:0x9b3558,udon:0xa86c08,ramen:0xb5541f,shop:0x6d5bb5,figure:0xc23f86};
+  const scaleOf={hotel:1.15,station:1,dune:1,castle:1,ruins:.95,store:.9,garden:1.05,street:.85,conanstreet:.72,mystery:.85};
+  const rc={crab:0xd8412a,sea:0x1c7fb0,meat:0x9b3558,udon:0xa86c08,ramen:0xb5541f,izakaya:0x7a4a86,cafe:0x7b5a3c,shop:0x6d5bb5,figure:0xc23f86};
   for(const p of PLACES){let g,top=1.9;
     if(p.cat==='market')g=MODELS.market();else if(p.model)g=MODELS[p.model]();
     else{g=G(box(1.05,.85,1,P.white,0,0,0),roof(1.3,.55,1.2,rc[p.cat]||P.tile,0,.85,0),box(.5,.45,.05,rc[p.cat]||P.dark,0,.05,.51));top=1.5;}
@@ -145,8 +154,8 @@ export function createWorld(canvas,{reduced=false}={}){
   let route=null;const routeG=new THREE.Group();scene.add(routeG);const H=[0,1.6],byId=Object.fromEntries(PLACES.map(p=>[p.id,p]));
   const near=(c,x,z)=>{let b=0,bd=1e9;for(let i=0;i<=200;i++){const p=c.getPointAt(i/200),d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;b=i/200;}}return b;};
   function setRoute(id){routeG.clear();route=null;for(const o of[train,taxi,walkers])o.visible=false;const p=byId[id];if(!p||id==='hotel')return;const t=[p.pos[0],p.pos[1]+1.3],segs=[];
-    if(p.area){const k=p.area==='saka'?'saka':p.area,c=RC[k],e=id==='airport'||id==='nakaura'&&0?near(c,...p.pos):p.area==='saka'?1:p.cat==='figure'||id==='akagawara'?near(c,50,-3):id==='adachi'?near(c,-33,9.5):1;const pts=[];for(let i=0;i<=60;i++){const q=c.getPointAt(i/60*e);pts.push([q.x,q.z]);}
-      segs.push(['walk',curveOf([H,[-2.6,5],rails.saka[0]])],['train',curveOf(pts)]);const s=pts.at(-1),wk=['mizuki','uokura','airport'].includes(id);if(Math.hypot(s[0]-t[0],s[1]-t[1])>1)segs.push([wk?'walk':'taxi',curveOf([s,[(s[0]+t[0])/2+.8,(s[1]+t[1])/2+.8],t])]);}
+    if(p.area){const k=p.area==='saka'?'saka':p.area,c=RC[k],e=id==='airport'||id==='nakaura'&&0?near(c,...p.pos):p.area==='saka'?1:p.cat==='figure'||id==='akagawara'?near(c,50,-3):id.startsWith('conan')?near(c,41,-5.8):id==='adachi'?near(c,-33,9.5):1;const pts=[];for(let i=0;i<=60;i++){const q=c.getPointAt(i/60*e);pts.push([q.x,q.z]);}
+      segs.push(['walk',curveOf([H,[-2.6,5],rails.saka[0]])],['train',curveOf(pts)]);const s=pts.at(-1),wk=['mizuki','uokura','airport','conanmuseum','conanstreet'].includes(id);if(Math.hypot(s[0]-t[0],s[1]-t[1])>1)segs.push([wk?'walk':'taxi',curveOf([s,[(s[0]+t[0])/2+.8,(s[1]+t[1])/2+.8],t])]);}
     else{const mx=(H[0]+t[0])/2,mz=(H[1]+t[1])/2,far=p.w>30||p.w===null;segs.push([far?'taxi':'walk',curveOf([H,[mx+(t[1]-H[1])*.08,mz-(t[0]-H[0])*.08],t])]);}
     const cm={walk:0xf2b632,train:P.red,taxi:0x1d3b48};for(const[k,c]of segs){const n=Math.max(4,Math.round(c.getLength()/(k==='train'?1.15:.75)));const im=new THREE.InstancedMesh(new THREE.SphereGeometry(k==='train'?.26:.2,10,8),new THREE.MeshBasicMaterial({color:cm[k]}),n);for(let i=0;i<n;i++){const q=c.getPointAt((i+.5)/n);D.position.set(q.x,.32,q.z);D.rotation.set(0,0,0);D.scale.set(1,.55,1);D.updateMatrix();im.setMatrixAt(i,D.matrix);}routeG.add(im);}
     const sp={walk:3.2,taxi:8,train:15};route={segs:segs.map(([k,c])=>({k,c,T:Math.max(.9,c.getLength()/sp[k])})),t:0};}
@@ -162,7 +171,7 @@ export function createWorld(canvas,{reduced=false}={}){
   function flyTo(x,z,dist,az=-.32,pol=.83,ms=1100){const tg=new THREE.Vector3(x,0,z);const p=new THREE.Vector3(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(dist).add(tg);if(reduced||!ms){ctl.target.copy(tg);cam.position.copy(p);ctl.update();fly=null;}else fly={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:tg,t:0,T:ms/1000};kick();}
   // 화면에 담을 가로·세로 크기에 맞춰 거리 계산
   const fit=(w,d)=>{const vh=Math.max(120,Hh-pad.b-pad.t),vw=Math.max(200,W-pad.l),f=Math.tan(cam.fov*Math.PI/360)*2;return Math.max(w/(f*vw/Hh),d*.8/(f*vh/Hh));};
-  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[66,-3,46,34],west:[-44,3,34,36]};
+  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36]};
   const view=(k,ms)=>{const v=VIEWS[k];flyTo(v[0],v[1],fit(v[2],v[3]),k==='all'?-.12:-.28,k==='all'?.78:.84,ms);};
   const focus=(id)=>{const p=byId[id];flyTo(p.pos[0],p.pos[1],fit(p.model||p.cat==='market'?22:17,p.model||p.cat==='market'?20:15));};
 
@@ -171,7 +180,7 @@ export function createWorld(canvas,{reduced=false}={}){
   function kick(){idle=0;if(!run&&on&&!document.hidden){run=true;last=performance.now();requestAnimationFrame(tick);}}
   function step(dt,T){
     if(fly){fly.t+=dt/fly.T;const k=Math.min(1,fly.t),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(fly.a,fly.b,e);ctl.target.lerpVectors(fly.c,fly.d,e);if(k>=1)fly=null;cam.lookAt(ctl.target);}else ctl.update();
-    ctl.target.x=Math.max(-62,Math.min(92,ctl.target.x));ctl.target.z=Math.max(-56,Math.min(28,ctl.target.z));
+    const lx=Math.max(-62,Math.min(92,ctl.target.x))-ctl.target.x,lz=Math.max(-56,Math.min(28,ctl.target.z))-ctl.target.z;if(lx||lz){ctl.target.x+=lx;ctl.target.z+=lz;cam.position.x+=lx;cam.position.z+=lz;}
     if(!reduced){for(const s of steam){if(s.userData.bob!==undefined){s.position.y=-1.2+Math.sin(T*1.4+s.userData.bob)*.08;continue;}const k=((T*.35+s.userData.steam*.31)%1);s.position.y=.6+k*2.2;s.scale.setScalar(.5+k*1.1);}
       const u=(T*.035)%2;place(amb,RC.east,u<1?u:2-u);if(u>=1)amb.rotation.y+=Math.PI;}
     if(route){if(!reduced)route.t+=dt;let t=route.t,i=0;const sum=route.segs.reduce((a,s)=>a+s.T,0);if(t>sum+1.4)route.t=t=0;if(reduced){i=route.segs.length-1;t=route.segs[i].T*.72;}else while(i<route.segs.length-1&&t>route.segs[i].T){t-=route.segs[i].T;i++;}for(const o of[train,taxi,walkers])o.visible=false;const s=route.segs[i],o=veh[s.k];o.visible=true;place(o,s.c,Math.min(1,t/s.T));if(s.k==='walk'&&!reduced)o.position.y=.1+Math.abs(Math.sin(T*9))*.12;}

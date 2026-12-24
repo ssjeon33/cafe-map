@@ -1,17 +1,23 @@
 // 요나고 2박 3일 여행 데이터 — 조사 시점 2026-12-24
 // 영업 상태: ok = 공식 안내·연중무휴로 확인 / usual = 평소 영업일이지만 연말 공지는 못 찾음 / warn = 정보가 엇갈림 / closed = 휴무
+// 식사는 한 묶음(같은 색), 안에서 메뉴별로 나눔. big:'meal'
+const M='#d8412a';
 export const CATS = {
-  crab:   { n:'대게',        c:'#d8412a' },
-  sea:    { n:'해산물·스시', c:'#1c7fb0' },
-  meat:   { n:'야키니쿠',    c:'#9b3558' },
-  udon:   { n:'우동·소바',   c:'#a86c08' },
-  ramen:  { n:'소뼈 라멘',   c:'#b5541f' },
+  crab:   { n:'대게',        c:M, big:'meal' },
+  sea:    { n:'해산물·스시', c:M, big:'meal' },
+  meat:   { n:'야키니쿠',    c:M, big:'meal' },
+  udon:   { n:'우동·소바',   c:M, big:'meal' },
+  ramen:  { n:'라멘',        c:M, big:'meal' },
+  izakaya:{ n:'이자카야',    c:M, big:'meal' },
+  cafe:   { n:'카페',        c:M, big:'meal' },
   market: { n:'수산시장',    c:'#0c7a72' },
   sight:  { n:'관광',        c:'#4459bd' },
-  figure: { n:'피규어',      c:'#c23f86' },
-  shop:   { n:'쇼핑',        c:'#6d5bb5' },
+  figure: { n:'피규어',      c:'#b0307a' },
+  shop:   { n:'쇼핑',        c:'#8a6200' },
   base:   { n:'숙소·교통',   c:'#17343f' }
 };
+// 처음부터 "꼭 가기"에 들어 있는 곳. 나머지는 화면에서 직접 추가
+export const MUST = ['chokubai','mizuki'];
 const O='ok',U='usual',W='warn',X='closed';
 // d:[28,29,30] h:[시간] w:도보분 t:택시분 b:대중교통분 / pos:[x,z] 지도 좌표
 export const PLACES = [
@@ -35,13 +41,13 @@ export const PLACES = [
  {id:'benkei',cat:'sea',n:'스시벤케이 도쇼마치점',j:'すし弁慶 道笑町店',g:[35.4237014,133.3457202],pid:'ChIJfXbDwp73VjURNiYcXGOi6_k',tel:'0859-23-6781',
   d:[O,O,O],h:['11:00–22:00','11:00–22:00','11:00–22:00'],w:14,t:4,b:5,price:'회전초밥',
   m:'주문하면 바로 썰어주는 회전초밥. 한국어 터치 메뉴가 있어요.',x:'12/29부터는 점심 할인과 온라인 순번표를 쉬어요. 매장에서 직접 기다려야 해요.',src:'https://sushibenkei.co.jp/news/1895'},
- {id:'taiheiki',cat:'sea',n:'다이헤이키',j:'居酒屋 太平記',g:[35.4238777,133.3337473],pid:'ChIJ81UeMH_3VjURGwrYRzKrqcY',tel:'0859-32-3040',
+ {id:'taiheiki',cat:'izakaya',n:'다이헤이키',j:'居酒屋 太平記',g:[35.4238777,133.3337473],pid:'ChIJ81UeMH_3VjURGwrYRzKrqcY',tel:'0859-32-3040',
   d:[U,U,U],h:['17:00–24:00','17:00–24:00','17:00–24:00'],w:14,t:5,b:10,price:'1인 3,000~5,000엔',
   m:'산지 회와 지역 술이 200가지쯤 있는 역 앞 이자카야. 겨울엔 게 코스도 있어요.',x:'정기 휴무 없음. 연말은 만석이 많으니 예약 추천.'},
- {id:'choten',cat:'sea',n:'니기리노 조텐 역앞점',j:'握りの頂天 米子駅前店',g:[35.4247909,133.3346949],pid:'ChIJ99fOSHz3VjURegwQPsCLCr8',tel:'0859-46-0368',
+ {id:'choten',cat:'izakaya',n:'니기리노 조텐 역앞점',j:'握りの頂天 米子駅前店',g:[35.4247909,133.3346949],pid:'ChIJ99fOSHz3VjURegwQPsCLCr8',tel:'0859-46-0368',
   d:[U,U,U],h:['17:00–23:00','17:00–23:00','17:00–23:00'],w:12,t:3,b:10,price:'이자카야',
   m:'초밥과 회, 굴이 좋은 깔끔한 개별실 이자카야.',x:''},
- {id:'shinsen',cat:'sea',n:'신센구미',j:'新選組',g:[35.424872,133.334692],pid:'ChIJmVAzqXj3VjURgyHBPdZ_Vh4',tel:'0859-31-0808',
+ {id:'shinsen',cat:'izakaya',n:'신센구미',j:'新選組',g:[35.424872,133.334692],pid:'ChIJmVAzqXj3VjURgyHBPdZ_Vh4',tel:'0859-31-0808',
   d:[U,U,U],h:['18:00–22:00','18:00–22:00','18:00–22:00'],w:12,t:3,b:10,price:'이자카야',
   m:'지역 생선회와 다이센 닭 다타키를 한자리에서.',x:'조텐과 같은 건물 2층.'},
  {id:'tomiya',cat:'sea',n:'도미야',j:'Tomiya',g:[35.4263664,133.3322586],pid:'ChIJGVFm1oH3VjURVf8midWGzPc',tel:'090-1017-0890',
@@ -95,29 +101,79 @@ export const PLACES = [
  {id:'daizan',cat:'ramen',n:'규코쓰 라멘 다이잔',j:'牛骨ラーメン だいざん',g:[35.4442777,133.3877206],pos:[28.5,-12.2],pid:'ChIJi7KkQT5ZVjURgzWFNqNkE4E',tel:null,
   d:[U,U,X],h:['11:00–16:00','08:00–16:00','수요일 휴무'],w:null,t:19,b:40,price:'라멘',
   m:'이온몰 히에즈 주차장 옆. 쇼핑과 묶기 좋아요.',x:''},
+ // ── 이자카야
+ {id:'kakoi',cat:'izakaya',n:'카코이',j:'囲ヰ kakoi',g:[35.4263611,133.3338322],pid:'ChIJcSqBlsT3VjUR5Vy3mOifg5Y',tel:'0859-46-0667',
+  d:[U,U,W],h:['17:00–24:00','17:00–24:00','원래 휴무 · 구글엔 특별영업'],w:10,t:4,b:null,price:'한 접시 평균 800엔(후기)',
+  m:'작은 접시로 여러 가지를 맛보는 창작 요리 이자카야. 맡김 코스도 있지만 단품이 더 좋았다는 후기도 있어요.',x:'예약 없이는 들어가기 어렵다는 후기가 많아요.'},
+ {id:'tatsunoya',cat:'izakaya',n:'다쓰노야',j:'酒菜 竜乃屋',g:[35.4245807,133.3350451],pid:'ChIJEXKpesX3VjURid3QY8oAkKU',tel:'0859-30-4877',
+  d:[X,U,U],h:['월요일 휴무','17:30–22:00','17:30–22:00'],w:12,t:3,b:null,price:'',
+  m:'지역 해산물과 산나물, 고기까지 다루는 개별실 이자카야. 산인 지역 술이 다양해요.',x:'가격대가 조금 높은 편이라는 후기가 있어요.'},
+ {id:'hisabisa',cat:'izakaya',n:'히사비사',j:'Izakaya Hisabisa',g:[35.4294835,133.3312106],pid:'ChIJu8qIsWD3VjURlBDeRKnZodA',tel:'0859-57-5709',
+  d:[U,X,U],h:['17:30–22:30','화요일 휴무','17:30–22:30'],w:13,t:5,b:null,price:'',
+  m:'그날 들어온 생선과 지역 술을 즐기는 아담한 집. 홍게살 고로케가 호평이에요.',x:'카운터 5석, 테이블 4개쯤이라 예약하는 게 좋아요.'},
+ {id:'yuraku',cat:'izakaya',n:'유라쿠',j:'Yuraku',g:[35.4239586,133.3344339],pid:'ChIJT1dYubj3VjURPAzWBWKy5V4',tel:'0859-21-2606',
+  d:[U,U,U],h:['16:30–23:30','16:30–23:30','16:30–23:30'],w:14,t:4,b:null,price:'',
+  m:'얇게 썬 고등어를 살짝 데쳐 먹는 고등어 샤브샤브가 유명해요. 오후 4시 반부터 열어요.',x:'인기가 많아 당일에는 자리가 없을 때가 많아요.'},
+ {id:'iyasaka',cat:'izakaya',n:'이야사카',j:'Iyasaka',g:[35.4244684,133.3335964],pid:'ChIJj0caMAL3VjURRlmbjGVoWAc',tel:'050-5488-3799',
+  d:[U,U,U],h:['11:00–16:00 · 17:00–24:00','11:00–16:00 · 17:00–24:00','11:00–16:00 · 17:00–24:00'],w:14,t:4,b:null,price:'',
+  m:'바삭한 튀김과 해산물, 지역 술. 낮에도 문을 열어 점심 정식으로 가기 좋아요.',x:''},
+ {id:'kaba',cat:'izakaya',n:'로바타 카바 가쿠반초점',j:'炉端かば 米子角盤町店',g:[35.4332199,133.3315429],pid:'ChIJ7bGFqYf3VjUR_UstursYJx0',tel:'0859-22-7000',
+  d:[U,U,U],h:['17:00–24:00','17:00–24:00','17:00–24:00'],w:15,t:6,b:null,price:'',
+  m:'산인 지역 로바타 체인. 자리가 넓고 메뉴가 많아 예약 없이 들러보기 좋아요.',x:''},
+ {id:'yana',cat:'izakaya',n:'이자카야 梁',j:'居酒屋梁',g:[35.4329451,133.3316456],pid:'ChIJFeBbAYf3VjURvw2KwIJM9EU',tel:'0859-31-2133',
+  d:[U,U,U],h:['17:00–23:00','17:00–23:00','17:00–23:00'],w:14,t:5,b:null,price:'',
+  m:'회와 닭꼬치가 고루 좋다는 동네 이자카야. 겨울에는 게도 나온대요.',x:'메뉴판에 가격이 없었다는 후기가 있으니 먼저 물어보세요.'},
+ {id:'kako',cat:'izakaya',n:'家庫 (꼬치·생선구이)',j:'家庫',g:[35.4238637,133.3339483],pid:'ChIJb8_8MX_3VjURZVpxQzopjM8',tel:'0859-32-8454',
+  d:[U,U,U],h:['17:00–22:00','17:00–22:00','17:00–22:00'],w:14,t:4,b:null,price:'',
+  m:'눈앞에서 생선과 꼬치, 채소를 구워주는 카운터 10석 남짓한 집.',x:''},
+ // ── 카페
+ {id:'theo',cat:'cafe',n:'테오 커피',j:'TheoCoffee',g:[35.4276506,133.3349972],pid:'ChIJJ_TUeGj3VjURAGPXdgkRhMU',tel:null,
+  d:[U,U,X],h:['10:00–19:00','10:00–19:00','수요일 휴무'],w:8,t:2,b:null,price:'',
+  m:'커피 대회 수상 경력이 있는 주인이 직접 볶고 내려줘요. 숙소에서 가장 가까운 스페셜티 카페.',x:''},
+ {id:'burden',cat:'cafe',n:'버든',j:'BURDEN(バーデン)',g:[35.4260135,133.3339076],pid:'ChIJz_4OlWv3VjURd_ikrIUE3C8',tel:null,
+  d:[X,X,U],h:['월요일 휴무','화요일 휴무','12:00–21:00'],w:11,t:4,b:null,price:'',
+  m:'오래된 집을 고친 커피·와인 바. 사케를 넣은 티라미수가 인기예요.',x:''},
+ {id:'laball',cat:'cafe',n:'라 볼 카페',j:'La Ball Cafe',g:[35.4234251,133.3330753],pid:'ChIJm9qh4H73VjURQMt5tE4QWfA',tel:null,
+  d:[U,U,U],h:['07:30–19:00','07:30–19:00','07:30–19:00'],w:16,t:4,b:null,price:'모닝세트 450엔(후기)',
+  m:'사이폰 커피를 내리는 옛날식 찻집. 역에서 가깝고 아침 7시 반부터 열어요.',x:'실내 흡연이 가능하다는 후기가 있어요.'},
+ {id:'easyflow',cat:'cafe',n:'이지 플로우',j:'Easy Flow',g:[35.4258471,133.3317282],pid:'ChIJnUivKKH3VjURFblpDMKP2OI',tel:null,
+  d:[W,U,U],h:['원래 휴무 · 구글엔 특별영업','11:00–19:00','11:00–19:00'],w:14,t:4,b:null,price:'',
+  m:'창밖 가로수가 보이는 2층 카페. 푸딩과 치즈케이크가 유명해요.',x:'좁은 계단 위라 입구를 찾기 어렵다는 후기가 많아요.'},
+ {id:'cafeoff',cat:'cafe',n:'카페 오프',j:'cafe off.',g:[35.4256085,133.3329175],pid:'ChIJ7zr6AqP3VjURiIcfHtRP2e0',tel:'0859-21-2951',
+  d:[U,U,X],h:['11:30–02:00','11:30–02:00','수요일 휴무'],w:12,t:4,b:null,price:'커피 600엔·케이크 700엔(후기)',
+  m:'새벽 2시까지 하는 카페. 저녁 먹고 가기 좋고, 고양이 얼굴 푸딩이 귀여워요.',x:'고양이 푸딩은 밤에 떨어질 때가 있어요.'},
+ {id:'lento',cat:'cafe',n:'온 렌토 카페',j:'On Lento Cafe',g:[35.4252057,133.3366626],pid:'ChIJrz3Aj8L3VjURCBPpNorl15s',tel:'0859-21-8585',
+  d:[U,U,X],h:['11:00–17:00','11:00–17:00','수요일 휴무'],w:9,t:2,b:null,price:'',
+  m:'숙소와 역 사이 브런치 카페. 로스트비프가 든 한정 플레이트가 인기예요.',x:'한정 플레이트는 예약하는 게 좋아요.'},
  // ── 수산시장
- {id:'chokubai',cat:'market',n:'사카이미나토 수산물 직판센터',j:'境港水産物直売センター',g:[35.5452439,133.247044],pos:[-17.4,-41.4],pid:'ChIJW_JY7yVUVjURlhgjuCHKfno',tel:'0859-30-3857',area:'saka',star:1,
+ {id:'chokubai',cat:'market',n:'사카이미나토 수산물 직판센터',j:'境港水産物直売センター',g:[35.5452439,133.247044],pos:[-17.4,-41.4],pid:'ChIJW_JY7yVUVjURlhgjuCHKfno',tel:'0859-30-3857',area:'saka',
   d:[U,W,U],h:['08:00–16:00','원래 휴무 · 구글엔 특별영업','08:00–16:00'],w:null,t:null,b:70,steps:['요나고역까지 도보 12분','JR 사카이선 44분 · 330엔','택시 6분(약 1,200엔) 또는 도보 31분'],price:'게 한 접시 3,000엔 안팎(후기)',
   m:'어시장 옆 12개 가게가 모인 직판장. 산 게와 굴, 초밥을 그 자리에서 먹어요.',x:'화요일이 정기 휴무인데 구글에는 12/29 특별영업으로 떠요. 30일에 가는 게 확실해요.',src:'https://tabi.torisetsu-shimane.com/sakaiminato-chokubai/'},
- {id:'nakaura',cat:'market',n:'대어시장 나카우라',j:'大漁市場なかうら',g:[35.5227348,133.2535802],pos:[-15.6,-33.8],pid:'ChIJQQrVv3dWVjURMdEaHnDtjHs',tel:'0859-45-1600',area:'saka',star:1,
+ {id:'nakaura',cat:'market',n:'대어시장 나카우라',j:'大漁市場なかうら',g:[35.5227348,133.2535802],pos:[-15.6,-33.8],pid:'ChIJQQrVv3dWVjURMdEaHnDtjHs',tel:'0859-45-1600',area:'saka',
   d:[O,O,O],h:['08:30–16:30','08:30–16:30 · 연말 세일','08:30–16:30 · 연말 세일'],w:null,t:null,b:70,steps:['요나고역까지 도보 12분','JR 사카이선 44분 · 330엔','택시 11분(약 2,400엔)'],price:'카니토로동 1,780엔',
   m:'기념품까지 한 번에 사는 큰 시장. 공항이 차로 8분이라 마지막 코스로 좋아요.',x:'29·30일 10시쯤부터 선착순 1,000명에게 게국을 무료로 줘요. 식당은 11:00–14:30.',src:'https://tabi.torisetsu-shimane.com/sakaiminato-nakaura/'},
  // ── 관광
- {id:'dune',cat:'sight',n:'돗토리 사구',j:'鳥取砂丘',g:[35.5456384,134.2325961],pos:[77,-12.5],pid:'ChIJ9-3yBEyPVTURwMCjv0Vr9So',tel:'0857-22-0021',area:'east',star:1,model:'dune',
+ {id:'dune',cat:'sight',n:'돗토리 사구',j:'鳥取砂丘',g:[35.5456384,134.2325961],pos:[77,-12.5],pid:'ChIJ9-3yBEyPVTURwMCjv0Vr9So',tel:'0857-22-0021',area:'east',model:'dune',
   d:[O,O,O],h:['종일 개방','종일 개방','종일 개방'],w:null,t:null,b:120,steps:['요나고역까지 도보 12분','특급 1시간 5분 · 2,890엔(패스 가능)','돗토리역 버스 약 22분 · 380엔'],price:'무료',
   m:'바다까지 이어지는 거대한 모래 언덕. 우마노세 왕복은 1시간쯤 걸려요.',x:'08:19 특급을 타면 10시쯤 도착. 바람이 강하니 방풍 겉옷을 챙기세요.',src:'https://www.torican.jp/feature/busstop'},
- {id:'sandmuseum',cat:'sight',n:'모래미술관',j:'砂の美術館',g:[35.5396253,134.2383683],pos:[84.5,-6.5],pid:'ChIJF2dbUUWPVTUR6USg6_DP8x4',tel:'0857-20-2231',area:'east',model:'sandmuseum',
+ {id:'sandmuseum',cat:'sight',n:'모래박물관',j:'砂の美術館',g:[35.5396253,134.2383683],pos:[84.5,-6.5],pid:'ChIJF2dbUUWPVTUR6USg6_DP8x4',tel:'0857-20-2231',area:'east',model:'sandmuseum',
   d:[O,O,O],h:['09:00–18:00','09:00–18:00','09:00–18:00'],w:null,t:null,b:120,steps:['요나고역까지 도보 12분','특급 1시간 5분 · 2,890엔(패스 가능)','돗토리역 버스 약 21분 · 380엔'],price:'800엔',
   m:'모래로만 만든 대형 조각 전시. 올해 주제는 스페인.',x:'1월 3일에 끝나면 작품을 허물어요. 마지막 입장 17:30.',src:'https://www.sand-museum.jp/news/osirase26_27/'},
- {id:'figuremuseum',cat:'figure',n:'쿠라요시 피규어 뮤지엄',j:'円形劇場くらよしフィギュアミュージアム',g:[35.429264,133.8152589],pos:[50.5,7.5],pid:'ChIJRRsDdvHYVTURrzSus7p25Yk',tel:'0858-27-1200',area:'east',star:1,model:'figuremuseum',
+ {id:'figuremuseum',cat:'figure',n:'쿠라요시 피규어 뮤지엄',j:'円形劇場くらよしフィギュアミュージアム',g:[35.429264,133.8152589],pos:[50.5,7.5],pid:'ChIJRRsDdvHYVTURrzSus7p25Yk',tel:'0858-27-1200',area:'east',model:'figuremuseum',
   d:[O,O,O],h:['09:00–17:00','09:00–17:00','09:00–17:00'],w:null,t:null,b:80,steps:['요나고역까지 도보 12분','특급 약 34분 · 약 2,190엔(패스 가능)','쿠라요시역 2번 정류장 버스 약 15분'],price:'1,000엔 (특별전 포함 1,200엔)',
   m:'일본에서 가장 오래된 원형 학교 건물에 피규어 2,000점을 전시해요. 숍도 있어요.',x:'연중무휴지만 임시 휴관이 있을 수 있어요. 마지막 입장 16:30.',src:'https://enkei-museum.com/'},
  {id:'akagawara',cat:'sight',n:'쿠라요시 흰벽 창고거리',j:'白壁土蔵群・赤瓦',g:[35.4324672,133.8241666],pos:[56.5,3.2],pid:'ChIJC7tjqubYVTURKh5ORoMj70k',tel:'0858-23-6666',area:'east',model:'storehouse',
   d:[U,U,U],h:['거리 산책 자유 · 가게 09:00–17:00','거리 산책 자유 · 가게 09:00–17:00','거리 산책 자유 · 가게 09:00–17:00'],w:null,t:null,b:85,steps:['요나고역까지 도보 12분','특급 약 34분 · 약 2,190엔(패스 가능)','쿠라요시역 버스 후 도보'],price:'무료',
   m:'빨간 기와와 흰 창고가 이어진 옛 거리. 피규어 뮤지엄에서 걸어갈 수 있어요.',x:'연말에는 쉬는 가게가 있을 수 있어요.'},
- {id:'mizuki',cat:'sight',n:'미즈키 시게루 로드·기념관',j:'水木しげるロード・記念館',g:[35.546412,133.2312583],pos:[-26.4,-41.2],pid:'ChIJmZlkO0pUVjURnIbhjxtVKK8',tel:'0859-42-2171',area:'saka',model:'street',
+ {id:'conanmuseum',cat:'sight',n:'코난 박물관',j:'青山剛昌ふるさと館',g:[35.498032,133.7618098],pos:[44,-10],pid:'ChIJ89kHhMh1VjURfy7KxXz4Wy8',tel:'0858-37-5389',area:'east',model:'mystery',
+  d:[O,O,O],h:['09:30–17:30','09:30–17:30','09:30–17:30'],w:null,t:null,b:75,steps:['요나고역까지 도보 12분','JR 쾌속 42분(08:39→09:21) 또는 보통 약 1시간 10~30분 · 770엔','유라역(코난역)에서 도보 19분'],price:'700엔 · 여권 보여주면 600엔',
+  m:'《명탐정 코난》 작가 아오야마 고쇼의 원화와 자료를 보는 만화 박물관. 유라역에서 코난 거리를 따라 걸어가요.',x:'연말에도 쉬지 않아요. 새 건물로 옮기느라 지금 건물은 1월 11일까지만 열어요. 당일권은 남은 날에만 팔아서 온라인 예매가 안전해요. 마지막 입장 17:00.',src:'https://www.gamf.jp/'},
+ {id:'conanstreet',cat:'sight',n:'코난 거리',j:'コナン通り・コナンの家 米花商店街',g:[35.4928496,133.7592041],pos:[37.6,-8.6],pid:'ChIJqeZ62NF1VjUREPVOwiE_Py4',q:'コナンの家 米花商店街',tel:'0858-37-5037',area:'east',model:'conanstreet',
+  d:[U,U,U],h:['거리 자유 · 코난 백화점 10:00–18:00 (카페 포와로 휴무)','거리 자유 · 코난 백화점 10:00–18:00','거리 자유 · 코난 백화점 10:00–18:00 (키친 휴무)'],w:null,t:null,b:65,steps:['요나고역까지 도보 12분','JR 쾌속 42분(08:39→09:21) 또는 보통 약 1시간 10~30분 · 770엔','유라역(코난역)에서 상점가까지 도보 8분'],price:'무료',
+  m:'코난역에서 박물관까지 약 1.4km. 동상과 색색의 조형물이 이어지고, 중간의 베이카 상점가에 굿즈점과 카페가 있어요.',x:'거리는 언제든 볼 수 있지만, 상점가 가게들의 올해 연말 일정은 찾지 못했어요.',src:'https://conan-town.jp/free/beika'},
+ {id:'mizuki',cat:'sight',n:'요괴거리',j:'水木しげるロード・記念館',g:[35.546412,133.2312583],pos:[-26.4,-41.2],pid:'ChIJmZlkO0pUVjURnIbhjxtVKK8',tel:'0859-42-2171',area:'saka',model:'street',
   d:[O,O,O],h:['기념관 09:30–17:00','기념관 09:30–17:00','기념관 09:30–17:00'],w:null,t:null,b:70,steps:['요나고역까지 도보 12분','JR 사카이선 44분 · 330엔','사카이미나토역에서 도보 10분'],price:'기념관 1,000엔(후기)',
-  m:'요괴 동상 170여 개가 늘어선 거리. 시장 가기 전에 들르기 좋아요.',x:'기념관은 연말연시에도 평소대로 열어요.',src:'https://mizuki.sakaiminato.net/'},
+  m:'미즈키 시게루 로드. 요괴 동상 170여 개가 늘어선 거리. 시장 가기 전에 들르기 좋아요.',x:'기념관은 연말연시에도 평소대로 열어요.',src:'https://mizuki.sakaiminato.net/'},
  {id:'adachi',cat:'sight',n:'아다치 미술관',j:'足立美術館',g:[35.3804483,133.194708],pos:[-34,16],pid:'ChIJny6DWjX9VjURJ0JQt8PoKCA',tel:'0854-28-7111',area:'west',model:'garden',
   d:[O,O,O],h:['09:00–17:00','09:00–17:00','09:00–17:00'],w:null,t:null,b:50,steps:['요나고역까지 도보 12분','JR 8분 · 200엔','야스기역 무료 셔틀 20분'],price:'2,500엔',
   m:'창틀이 액자가 되는 일본 정원. 겨울 설경도 유명해요.',x:'셔틀은 25석 선착순. 도착하면 돌아오는 편 정리권부터 받으세요.',src:'https://www.adachi-museum.or.jp/shuttle-bus'},
@@ -131,7 +187,7 @@ export const PLACES = [
   d:[O,O,O],h:['10:00–23:00','10:00–23:00','10:00–23:00'],w:54,t:18,b:26,price:'입욕 550엔 · 사우나 추가(후기)',
   m:'가이케 온천의 대형 목욕탕. 노천탕, 탄산천, 사우나가 있어요.',x:'샴푸와 비누가 없으니 챙기거나 사야 해요. 마지막 접수 22:30.',src:'https://www.yukoyuko.net/onsen/spot/h0000074'},
  // ── 피규어·쇼핑
- {id:'hobbyoff',cat:'figure',n:'하비오프 요나고',j:'ホビーオフ 米子卸団地店',g:[35.455372,133.3334011],pos:[-2.5,-24.6],pid:'ChIJ4-_Ubfn3VjURqZUksQBn114',tel:'0859-38-5220',star:1,model:'hobby',
+ {id:'hobbyoff',cat:'figure',n:'하비오프 요나고',j:'ホビーオフ 米子卸団地店',g:[35.455372,133.3334011],pos:[-2.5,-24.6],pid:'ChIJ4-_Ubfn3VjURqZUksQBn114',tel:'0859-38-5220',model:'hobby',
   d:[O,O,O],h:['10:00–20:00','10:00–20:00','10:00–20:00'],w:51,t:17,b:29,price:'중고 피규어·건담',
   m:'피규어, 건프라, 가챠, 토미카를 모아둔 중고 하비 전문점. 대도시보다 싸다는 후기가 있어요.',x:'길 건너에 북오프도 있어요. 버스 정류장이 조금 멀어 택시가 편해요.',src:'https://netmall.hardoff.co.jp/shoplist/60/31/'},
  {id:'superfreaks',cat:'figure',n:'슈퍼프릭스 요나고',j:'Super Freaks Yonago',g:[35.4423134,133.3305629],pos:[-12.8,-18.6],pid:'ChIJ8aBkRwD3VjURJZpAMfNfO-s',tel:'080-8736-7143',
@@ -161,7 +217,7 @@ export const PLACES = [
 for (const p of PLACES) if (!p.pos) p.pos = [ (p.g[1]-133.3398432)*90700/75, -(p.g[0]-35.4291602)*111000/75 ];
 
 // 붙어 있는 가게는 살짝 벌려서 보이게
-{const c=PLACES.filter(p=>!p.area&&!p.model&&Math.hypot(...p.pos)<20),fix=PLACES.filter(p=>p.model);for(let n=0;n<60;n++)for(const a of c){for(const b of[...c,...fix]){if(a===b)continue;const m=b.model?3.1:1.95,dx=a.pos[0]-b.pos[0],dz=a.pos[1]-b.pos[1]||.01,d=Math.hypot(dx,dz);if(d<m){const k=(m-d)/d*(b.model?1:.5);a.pos[0]+=dx*k;a.pos[1]+=dz*k;if(!b.model){b.pos[0]-=dx*k;b.pos[1]-=dz*k}}}}}
+{const c=PLACES.filter(p=>!p.area&&!p.model&&Math.hypot(...p.pos)<20),fix=PLACES.filter(p=>p.model);for(let n=0;n<160;n++)for(const a of c){for(const b of[...c,...fix]){if(a===b)continue;const m=b.model?3:1.8,dx=a.pos[0]-b.pos[0],dz=a.pos[1]-b.pos[1]||.01,d=Math.hypot(dx,dz);if(d<m){const k=(m-d)/d*(b.model?1:.5);a.pos[0]+=dx*k;a.pos[1]+=dz*k;if(!b.model){b.pos[0]-=dx*k;b.pos[1]-=dz*k}}}}}
 
 export const PLANS = {
   0:{ t:'도착과 첫날 저녁', s:'비행기 도착 시간에 맞춰 줄이거나 늘리세요', items:[
