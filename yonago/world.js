@@ -174,7 +174,7 @@ export function createWorld(canvas,{reduced=false}={}){
   function flyTo(x,z,dist,az=-.32,pol=.83,ms=1100){const tg=new THREE.Vector3(x,0,z);const p=new THREE.Vector3(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(dist).add(tg);if(reduced||!ms){ctl.target.copy(tg);cam.position.copy(p);ctl.update();fly=null;}else fly={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:tg,t:0,T:ms/1000};kick();}
   // 화면에 담을 가로·세로 크기에 맞춰 거리 계산
   const fit=(w,d)=>{const vh=Math.max(120,Hh-pad.b-pad.t),vw=Math.max(200,W-pad.l),f=Math.tan(cam.fov*Math.PI/360)*2;return Math.max(w/(f*vw/Hh),d*.8/(f*vh/Hh));};
-  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36],trip:[8,-20,84,56],eve:[5,-8,42,42],air:[-20,-26.5,14,14],conan:[40.6,-9.4,20,12],dune:[80.5,-9.5,20,14],kura:[55.5,5.5,17,12],matsue:[-52.4,-7.6,12,12],adachi:[-32.5,15.5,13,11]};
+  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36],trip:[8,-20,84,56],wtrip:[-18,-7,50,88],eve:[5,-8,42,42],air:[-20,-26.5,14,14],conan:[40.6,-9.4,20,12],dune:[80.5,-9.5,20,14],kura:[55.5,5.5,17,12],matsue:[-52.4,-7.6,12,12],adachi:[-32.5,15.5,13,11]};
   const view=(k,ms)=>{const v=VIEWS[k];flyTo(v[0],v[1],fit(v[2],v[3]),k==='all'?-.12:-.28,k==='all'?.78:.84,ms);};
   const focus=(id)=>{const p=byId[id];flyTo(p.pos[0],p.pos[1],fit(p.model||p.cat==='market'?22:17,p.model||p.cat==='market'?20:15));};
 
