@@ -66,6 +66,8 @@ export const MODELS = {
   f_izakaya(){const g=G(box(3.4,.18,2,0x8a5f3d,0,0,0));const b=cyl(.42,.36,1.15,0xf0b338,-1,.18,-.2,20,{transparent:true,opacity:.92,flatShading:false});g.add(b,cyl(.45,.42,.28,0xfffdf6,-1,1.33,-.2,20,{flatShading:false}));const h=new THREE.Mesh(new THREE.TorusGeometry(.27,.07,8,20,3.3),M(0xe4ecec,{flatShading:false}));h.position.set(-1.38,.8,-.2);h.rotation.z=1.5;g.add(h);
     g.add(box(1.7,.09,1.1,0x35505a,.65,.18,.3));for(let i=0;i<3;i++){const z=.0+i*.32;const k=cyl(.025,.025,1.7,0xe8cf9a,0,0,0,6);k.rotation.z=Math.PI/2;k.position.set(.75,.42,z);g.add(k);for(let n=0;n<4;n++)g.add(box(.24,.2,.2,n%2?0x79b35a:0x9a5230,.2+n*.3,.32,z));}
     const l=ball(.42,P.red,1.15,1.75,-.75,1,1.2,1);g.add(l,cyl(.2,.2,.1,P.dark,1.15,2.2,-.75,14),cyl(.2,.2,.1,P.dark,1.15,1.2,-.75,14),cyl(.05,.05,2.4,P.dark,1.72,.1,-.75,8),box(.7,.06,.06,P.dark,1.42,2.42,-.75));return g;},
+  f_diner(){const g=G(cyl(1.9,1.5,.16,P.white,0,0,0,40,{flatShading:false}),cyl(1.55,1.5,.03,0xe7efed,0,.15,0,40,{flatShading:false}));for(let i=0;i<5;i++){const c=box(.3,.34,1,0xc98a3c,-.75+i*.34,.17,.35);c.rotation.y=.12;c.rotation.z=.12;g.add(c);}
+    g.add(ball(.55,0xfffdf6,-.65,.22,-.7,1.1,.75,1),ball(.4,0x79b35a,.55,.22,-.75,1.3,.7,1,{flatShading:true}),ball(.32,0x8fc26d,.95,.3,-.45,1,.8,1,{flatShading:true}),ball(.17,P.red,.2,.32,-.55),ball(.17,P.red,1.2,.3,-.05));return g;},
   f_cafe(){const g=G(cyl(1.15,.85,.12,P.white,-.55,0,.1,36,{flatShading:false}),cyl(.66,.46,.75,P.white,-.55,.12,.1,30,{flatShading:false}),cyl(.58,.58,.03,0x6b3f26,-.55,.85,.1,30,{flatShading:false}),ball(.2,0xf4e3cc,-.55,.87,.1,1.1,.15,1));const h=new THREE.Mesh(new THREE.TorusGeometry(.24,.07,8,20),M(P.white,{flatShading:false}));h.position.set(-1.22,.52,.1);g.add(h);
     g.add(cyl(.8,.6,.1,0xbfd6d2,1.15,0,.25,30,{flatShading:false}),cyl(.36,.48,.5,0xf2d48a,1.15,.1,.25,24,{flatShading:false}),cyl(.37,.36,.09,0x8a4b22,1.15,.58,.25,24,{flatShading:false}),ball(.13,0xfffdf6,1.15,.74,.25),ball(.09,P.red,1.15,.88,.25));return g;},
   f_crab(){const g=G(cyl(1.9,1.5,.2,0x2d3f47,0,0,0,40,{flatShading:false}),cyl(1.7,1.7,.03,0x3a515a,0,.19,0,40));const c=crab(1.35);c.position.y=.22;g.add(c);g.add(ball(.26,0xf2d34b,-1.15,.36,.95,1.2,.8,.9),box(.5,.05,.3,P.tree,1.1,.23,1,));return g;},
@@ -123,7 +125,7 @@ export function createWorld(canvas,{reduced=false}={}){
   // 모형 놓기
   const spots=new THREE.Group();scene.add(spots);const steam=[],anchors={};
   const scaleOf={hotel:1.15,station:1,dune:1,castle:1,ruins:.95,store:.9,garden:1.05,street:.85,conanstreet:.72,mystery:.85};
-  const rc={crab:0xd8412a,sea:0x1c7fb0,meat:0x9b3558,udon:0xa86c08,ramen:0xb5541f,izakaya:0x7a4a86,cafe:0x7b5a3c,shop:0x6d5bb5,figure:0xc23f86};
+  const rc={crab:0xd8412a,sea:0x1c7fb0,meat:0x9b3558,udon:0xa86c08,ramen:0xb5541f,izakaya:0x7a4a86,cafe:0x7b5a3c,diner:0x3f7a58,shop:0x6d5bb5,figure:0xc23f86};
   for(const p of PLACES){let g,top=1.9;
     if(p.cat==='market')g=MODELS.market();else if(p.model)g=MODELS[p.model]();
     else{g=G(box(1.05,.85,1,P.white,0,0,0),roof(1.3,.55,1.2,rc[p.cat]||P.tile,0,.85,0),box(.5,.45,.05,rc[p.cat]||P.dark,0,.05,.51));top=1.5;}
@@ -154,8 +156,8 @@ export function createWorld(canvas,{reduced=false}={}){
   let route=null;const routeG=new THREE.Group();scene.add(routeG);const H=[0,1.6],byId=Object.fromEntries(PLACES.map(p=>[p.id,p]));
   const near=(c,x,z)=>{let b=0,bd=1e9;for(let i=0;i<=200;i++){const p=c.getPointAt(i/200),d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;b=i/200;}}return b;};
   function setRoute(id){routeG.clear();route=null;for(const o of[train,taxi,walkers])o.visible=false;const p=byId[id];if(!p||id==='hotel')return;const t=[p.pos[0],p.pos[1]+1.3],segs=[];
-    if(p.area){const k=p.area==='saka'?'saka':p.area,c=RC[k],e=id==='airport'||id==='nakaura'&&0?near(c,...p.pos):p.area==='saka'?1:p.cat==='figure'||id==='akagawara'?near(c,50,-3):id.startsWith('conan')?near(c,41,-5.8):id==='adachi'?near(c,-33,9.5):1;const pts=[];for(let i=0;i<=60;i++){const q=c.getPointAt(i/60*e);pts.push([q.x,q.z]);}
-      segs.push(['walk',curveOf([H,[-2.6,5],rails.saka[0]])],['train',curveOf(pts)]);const s=pts.at(-1),wk=['mizuki','uokura','airport','conanmuseum','conanstreet'].includes(id);if(Math.hypot(s[0]-t[0],s[1]-t[1])>1)segs.push([wk?'walk':'taxi',curveOf([s,[(s[0]+t[0])/2+.8,(s[1]+t[1])/2+.8],t])]);}
+    if(p.area){const k=p.area==='saka'?'saka':p.area,c=RC[k],e=p.z==='air'?near(c,-21.5,-27.5):p.area==='saka'?1:p.z==='kura'?near(c,50,-3):p.z==='conan'?near(c,41,-5.8):p.z==='adachi'?near(c,-33,9.5):1;const pts=[];for(let i=0;i<=60;i++){const q=c.getPointAt(i/60*e);pts.push([q.x,q.z]);}
+      segs.push(['walk',curveOf([H,[-2.6,5],rails.saka[0]])],['train',curveOf(pts)]);const s=pts.at(-1),wk=p.wk||['mizuki','uokura','airport','conanmuseum','conanstreet'].includes(id);if(Math.hypot(s[0]-t[0],s[1]-t[1])>1)segs.push([wk?'walk':'taxi',curveOf([s,[(s[0]+t[0])/2+.8,(s[1]+t[1])/2+.8],t])]);}
     else{const mx=(H[0]+t[0])/2,mz=(H[1]+t[1])/2,far=p.w>30||p.w===null;segs.push([far?'taxi':'walk',curveOf([H,[mx+(t[1]-H[1])*.08,mz-(t[0]-H[0])*.08],t])]);}
     const cm={walk:0xf2b632,train:P.red,taxi:0x1d3b48};for(const[k,c]of segs){const n=Math.max(4,Math.round(c.getLength()/(k==='train'?1.15:.75)));const im=new THREE.InstancedMesh(new THREE.SphereGeometry(k==='train'?.26:.2,10,8),new THREE.MeshBasicMaterial({color:cm[k]}),n);for(let i=0;i<n;i++){const q=c.getPointAt((i+.5)/n);D.position.set(q.x,.32,q.z);D.rotation.set(0,0,0);D.scale.set(1,.55,1);D.updateMatrix();im.setMatrixAt(i,D.matrix);}routeG.add(im);}
     const sp={walk:3.2,taxi:8,train:15};route={segs:segs.map(([k,c])=>({k,c,T:Math.max(.9,c.getLength()/sp[k])})),t:0};}
@@ -171,7 +173,7 @@ export function createWorld(canvas,{reduced=false}={}){
   function flyTo(x,z,dist,az=-.32,pol=.83,ms=1100){const tg=new THREE.Vector3(x,0,z);const p=new THREE.Vector3(Math.sin(pol)*Math.sin(az),Math.cos(pol),Math.sin(pol)*Math.cos(az)).multiplyScalar(dist).add(tg);if(reduced||!ms){ctl.target.copy(tg);cam.position.copy(p);ctl.update();fly=null;}else fly={a:cam.position.clone(),b:p,c:ctl.target.clone(),d:tg,t:0,T:ms/1000};kick();}
   // 화면에 담을 가로·세로 크기에 맞춰 거리 계산
   const fit=(w,d)=>{const vh=Math.max(120,Hh-pad.b-pad.t),vw=Math.max(200,W-pad.l),f=Math.tan(cam.fov*Math.PI/360)*2;return Math.max(w/(f*vw/Hh),d*.8/(f*vh/Hh));};
-  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36]};
+  const VIEWS={all:[15,-13,172,98],city:[-4,.5,30,27],saka:[-23,-38,23,24],east:[63,-3,56,34],west:[-44,3,34,36],trip:[8,-20,84,56],air:[-20,-26.5,14,14],conan:[40.6,-9.4,20,12],dune:[80.5,-9.5,20,14],kura:[55.5,5.5,17,12],matsue:[-52.4,-7.6,12,12],adachi:[-32.5,15.5,13,11]};
   const view=(k,ms)=>{const v=VIEWS[k];flyTo(v[0],v[1],fit(v[2],v[3]),k==='all'?-.12:-.28,k==='all'?.78:.84,ms);};
   const focus=(id)=>{const p=byId[id];flyTo(p.pos[0],p.pos[1],fit(p.model||p.cat==='market'?22:17,p.model||p.cat==='market'?20:15));};
 

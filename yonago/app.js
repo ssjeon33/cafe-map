@@ -1,4 +1,4 @@
-import { CATS, PLACES, PLANS, MUST } from './data.js';
+import { CATS, PLACES, PLANS, MUST, ZONES } from './data.js';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const by=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 const I={
@@ -9,6 +9,7 @@ const I={
  ramen:'<path d="M3 12h18c0 4-3 7-6 8H9c-3-1-6-4-6-8zM8 8c0-2 1.5-2 1.5-4M12.5 8c0-2 1.5-2 1.5-4"/>',
  izakaya:'<path d="M6 8h9v12H6zM15 11h3a1.500 1.500 0 0 1 1.500 1.500v3A1.500 1.500 0 0 1 18 17h-3M6 8a2.500 2.500 0 0 1 1-4.500 3 3 0 0 1 5.500 0A2.300 2.300 0 0 1 15 8M9 12v4M12 12v4"/>',
  cafe:'<path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h1.500a2.500 2.500 0 0 1 0 5H17M9 3.500v3M13 3.500v3"/>',
+ diner:'<path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2 5v14M22 5v14"/>',
  meal:'<path d="M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 3c-2 2-2.500 5-2.500 9H17zM17 12v9"/>',
  station:'<path d="M6 4h12v12H6zM6 10h12M9 13v.01M15 13v.01M8 20l2-4M16 20l-2-4"/>',
  airport:'<path d="M12 3v18M12 9 3 14M12 9l9 5M12 18l-4 3M12 18l4 3"/>',
@@ -31,7 +32,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // 저장: 이 기기에만
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('yonago:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('yonago:'+k,JSON.stringify(v))}catch{}}};
 const valid=a=>new Set((Array.isArray(a)?a:[]).filter(i=>by[i]));
-const S={day:-1,cat:'all',sub:'all',must:valid(store.get('must',MUST)),tab:'list',sel:null,plan:store.get('plan','1a')==='1b'?'1b':'1a',want:valid(store.get('want',[])),been:valid(store.get('been',[])),friend:valid(store.get('friend',[])),todo:new Set(store.get('todo',[])),snap:'half'};
+const S={day:-1,cat:'all',sub:'all',zone:'all',must:valid(store.get('must',MUST)),tab:'list',sel:null,plan:store.get('plan','1a')==='1b'?'1b':'1a',want:valid(store.get('want',[])),been:valid(store.get('been',[])),friend:valid(store.get('friend',[])),todo:new Set(store.get('todo',[])),snap:'half'};
 const save=k=>store.set(k,[...S[k]]);
 
 const km=p=>{const a=(p.g[0]-by.hotel.g[0])*111,b=(p.g[1]-by.hotel.g[1])*90.7;return Math.hypot(a,b)*1.3};
@@ -41,19 +42,21 @@ const dtxt=m=>m>=60?`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`:`${m}분
 const short=p=>p.base&&p.id==='hotel'?'우리 숙소':p.area?`열차로 <b>약 ${dtxt(p.b)}</b>`:p.w&&p.w<=30?`도보 <b>${p.w}분</b>`:`택시 <b>${p.t}분</b>`;
 const mins=p=>p.area?p.b:p.w&&p.w<=30?p.w:(p.t||0)+20;
 
-const shown=()=>PLACES.filter(p=>S.cat==='all'?true:S.cat==='star'?S.must.has(p.id)||S.want.has(p.id):S.cat==='meal'?meal(p)&&(S.sub==='all'||p.cat===S.sub):p.cat===S.cat);
+const shown=()=>PLACES.filter(p=>S.cat==='all'?true:S.cat==='star'?S.must.has(p.id)||S.want.has(p.id):S.cat==='meal'?meal(p)&&(S.sub==='all'||p.cat===S.sub)&&(S.zone==='all'||p.z===S.zone):p.cat===S.cat);
 const planKey=()=>S.day===1?S.plan:S.day<0?0:S.day;
 
 function card(p){const shut=S.day>=0&&p.d[S.day]==='closed',both=S.want.has(p.id)&&S.friend.has(p.id),fr=S.friend.has(p.id);
- return `<article class="card${shut?' shut':''}"><button class="go" data-id="${p.id}"><div class="ph"><img src="thumbs/${p.id}.webp" alt="" loading="lazy" width="480" height="360">${shut?'<span class="tag">휴무</span>':S.must.has(p.id)?'<span class="tag">꼭 가기</span>':''}</div><h3>${p.n}</h3><p class="mv">${short(p)}</p>${both?'<p class="both">둘 다 찜했어요</p>':fr?'<p class="both">친구가 찜했어요</p>':''}<div class="dd">${p.d.map((d,i)=>`<span>${28+i} ${st(d)}</span>`).join('')}</div></button><button class="heart" data-want="${p.id}" aria-pressed="${S.want.has(p.id)}" aria-label="${p.n} 찜">${svg('heart')}</button>${S.cat==='star'?`<button class="addm" data-must="${p.id}" aria-pressed="${S.must.has(p.id)}">${S.must.has(p.id)?'꼭 가기에서 빼기':'꼭 가기에 추가'}</button>`:''}</article>`}
+ return `<article class="card${shut?' shut':''}"><button class="go" data-id="${p.id}"><div class="ph"><img src="thumbs/${p.id}.webp" alt="" loading="lazy" width="480" height="360">${shut?'<span class="tag">휴무</span>':S.must.has(p.id)?'<span class="tag">꼭 가기</span>':''}</div><h3>${p.n}</h3>${meal(p)&&p.z!=='city'?`<p class="zn">${ZONES[p.z]} 근처</p>`:''}<p class="mv">${short(p)}</p>${both?'<p class="both">둘 다 찜했어요</p>':fr?'<p class="both">친구가 찜했어요</p>':''}<div class="dd">${p.d.map((d,i)=>`<span>${28+i} ${st(d)}</span>`).join('')}</div></button><button class="heart" data-want="${p.id}" aria-pressed="${S.want.has(p.id)}" aria-label="${p.n} 찜">${svg('heart')}</button>${S.cat==='star'?`<button class="addm" data-must="${p.id}" aria-pressed="${S.must.has(p.id)}">${S.must.has(p.id)?'꼭 가기에서 빼기':'꼭 가기에 추가'}</button>`:''}</article>`}
 const legend=`<div class="legend">${Object.keys(ST).map(k=>`<span>${st(k)}${k==='ok'?'영업 확인':k==='usual'?'평소 영업일, 연말 미확인':k==='warn'?'정보 엇갈림':'휴무'}</span>`).join('')}</div>`;
 function vList(){let a=shown().filter(p=>S.cat!=='all'||p.cat!=='base');if(S.day>=0)a.sort((x,y)=>(x.d[S.day]==='closed')-(y.d[S.day]==='closed'));if(S.near)a=[...a].sort((x,y)=>mins(x)-mins(y));
  const open=S.day>=0?a.filter(p=>p.d[S.day]!=='closed').length:a.length;
  const G=(k,n,b,c)=>b.length?`<h2 style="--c:${c}">${svg(k)}${n}</h2><div class="grid">${b.map(card).join('')}</div>`:'';
  if(S.cat==='star'){const m=a.filter(p=>S.must.has(p.id)),w=a.filter(p=>!S.must.has(p.id));return legend+G('star','꼭 가기',m,'#d8412a')+(m.length?'':'<p class="empty">꼭 가기로 정한 곳이 없어요.</p>')+(w.length?`<h2 style="--c:#d8412a">${svg('heart')}찜한 곳</h2><p class="hint">가기로 정했으면 꼭 가기에 추가하세요.</p><div class="grid">${w.map(card).join('')}</div>`:'<p class="empty">장소를 열고 "꼭 가기에 추가"를 누르면 여기에 모여요. 고민 중인 곳은 하트로 찜해두세요.</p>')}
- const inMeal=PLACES.filter(meal),subs=S.cat==='meal'?`<div class="subs" role="group" aria-label="식사 종류">${[['all','전체',inMeal.length],...MEALS.map(k=>[k,CATS[k].n,inMeal.filter(p=>p.cat===k).length])].map(([k,n,c])=>`<button data-sub="${k}" aria-pressed="${S.sub===k}">${n}<small>${c}</small></button>`).join('')}</div>`:'';
+ const inMeal=PLACES.filter(meal),row=(at,cur,L,lb)=>`<div class="subs" role="group" aria-label="${lb}">${L.map(([k,n,c])=>`<button data-${at}="${k}" aria-pressed="${cur===k}" ${c?'':'disabled'}>${n}<small>${c}</small></button>`).join('')}</div>`;
+ const cnt=(z,c)=>inMeal.filter(p=>(z==='all'||p.z===z)&&(c==='all'||p.cat===c)).length;
+ const subs=S.cat==='meal'?row('zone',S.zone,[['all','모든 지역',cnt('all','all')],...Object.keys(ZONES).map(z=>[z,ZONES[z],cnt(z,'all')])],'지역')+row('sub',S.sub,[['all','모든 메뉴',cnt(S.zone,'all')],...MEALS.map(k=>[k,CATS[k].n,cnt(S.zone,k)])],'메뉴'):'';
  let h=subs+`<div class="tools"><p>${S.day>=0?`${DL[S.day]}, 갈 수 있는 곳 ${open}`:`장소 ${a.length}`}곳 <small>숙소 출발 기준</small></p><button class="pill" data-near aria-pressed="${!!S.near}">가까운 순</button></div>${legend}`;
- if(!a.length)return h+`<p class="empty">아직 찜한 곳이 없어요. 카드의 하트를 눌러보세요.</p>`;
+ if(!a.length)return h+`<p class="empty">이 조건에 맞는 곳이 없어요. 지역이나 메뉴를 바꿔보세요.</p>`;
  if(S.cat==='meal'&&S.sub==='all'&&!S.near)return h+MEALS.map(k=>G(k,CATS[k].n,a.filter(p=>p.cat===k),CATS[k].c)).join('');
  if(S.cat!=='all'||S.near)return h+`<div class="grid">${a.map(card).join('')}</div>`;
  h+=G('market',CATS.market.n,a.filter(p=>p.cat==='market'),CATS.market.c)+G('sight',CATS.sight.n,a.filter(p=>p.cat==='sight'),CATS.sight.c)+G('meal','식사',a.filter(meal),CATS.crab.c)+G('figure',CATS.figure.n,a.filter(p=>p.cat==='figure'),CATS.figure.c)+G('shop',CATS.shop.n,a.filter(p=>p.cat==='shop'),CATS.shop.c);
@@ -61,6 +64,8 @@ function vList(){let a=shown().filter(p=>S.cat!=='all'||p.cat!=='base');if(S.day
 const q=p=>p.q||p.j+(p.area==='saka'?' 境港市':p.area?'':' 米子市');
 const gm=p=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q(p))}${p.pid?'&query_place_id='+p.pid:''}`;
 const gd=p=>`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('ホテルルートイン米子')}&origin_place_id=${by.hotel.pid}&destination=${encodeURIComponent(q(p))}${p.pid?'&destination_place_id='+p.pid:''}&travelmode=${p.area||(!p.w||p.w>30)&&p.b?'transit':'walking'}`;
+function near(p){if(p.z==='city')return'';const a=PLACES.filter(x=>x.z===p.z&&x.id!==p.id&&meal(x)!==meal(p)&&!x.base);const b=meal(p)?a:PLACES.filter(x=>x.z===p.z&&meal(x)&&x.id!==p.id);if(!b.length)return'';if(S.day>=0)b.sort((x,y)=>(x.d[S.day]==='closed')-(y.d[S.day]==='closed'));
+ return `<h2 style="--c:${meal(p)?CATS.sight.c:CATS.crab.c}">${svg(meal(p)?'sight':'meal')}${meal(p)?'근처 가볼 곳':'근처 식당·카페'}</h2><ul class="near">${b.map(x=>`<li><button data-id="${x.id}"><img src="thumbs/${x.id}.webp" alt="" loading="lazy"><span><b>${x.n}</b><i>${CATS[x.cat].n}</i></span><span class="dd">${x.d.map((d,i)=>`<span>${28+i} ${st(d)}</span>`).join('')}</span></button></li>`).join('')}</ul>`}
 function vOne(p){const c=CATS[p.cat],B=[];
  if(p.area)B.push(['숙소에서 열차로 약',dur(p.b),'도보·환승 포함, 대기 시간에 따라 달라져요']);else if(p.id!=='hotel'){if(p.w&&p.w<=60)B.push(['도보',dur(p.w),km(p)<1?`약 ${Math.round(km(p)*10)*100}m`:`약 ${km(p).toFixed(1)}km`]);if(p.b&&p.b<(p.w||999))B.push(['대중교통',dur(p.b),'대기 시간 별도']);if(p.t)B.push(['택시',dur(p.t),`약 ${fare(p).toLocaleString()}엔`])}
  return `<button class="back" data-back>${svg('back')}목록으로</button><div class="hero"><div><span class="kind" style="--c:${c.c}">${meal(p)?'식사 · ':''}${c.n}</span><h2>${p.n}</h2><small lang="ja">${p.j}</small></div><div class="ph"><img src="thumbs/${p.id}.webp" alt=""></div></div>
@@ -72,15 +77,15 @@ function vOne(p){const c=CATS[p.cat],B=[];
  <div class="acts">${p.id!=='hotel'?`<a class="btn pri" target="_blank" rel="noopener" href="${esc(gd(p))}">숙소에서 길찾기</a>`:''}<a class="btn" target="_blank" rel="noopener" href="${esc(gm(p))}">사진·후기 보기</a>${p.tel?`<a class="btn" href="tel:+81${p.tel.replace(/^0|-/g,'')}">전화 ${p.tel}</a>`:''}
  ${p.base?'':`<button class="btn must" data-must="${p.id}" aria-pressed="${S.must.has(p.id)}">${S.must.has(p.id)?'꼭 가기에 담았어요 · 빼기':'꼭 가기에 추가'}</button>`}
  <button class="btn want" data-want="${p.id}" aria-pressed="${S.want.has(p.id)}">${S.want.has(p.id)?'찜했어요':'찜하기'}</button><button class="btn" data-been="${p.id}" aria-pressed="${S.been.has(p.id)}">${S.been.has(p.id)?'다녀왔어요 ✓':'다녀왔어요'}</button></div>
- ${p.src?`<a class="src" target="_blank" rel="noopener" href="${esc(p.src)}">영업 정보 출처</a>`:''}`}
+ ${near(p)}${p.src?`<a class="src" target="_blank" rel="noopener" href="${esc(p.src)}">영업 정보 출처</a>`:''}`}
 function vPlan(){const k=planKey(),P=PLANS[k],i=S.day<0?0:S.day;
- return `<div class="phead"><strong>${DL[i]}, ${P.t}</strong><span>${P.s}</span></div>${S.day===1?`<div class="seg"><button data-plan="1a" aria-pressed="${S.plan==='1a'}">동쪽 · 사구와 피규어</button><button data-plan="1b" aria-pressed="${S.plan==='1b'}">서쪽 · 정원과 성</button></div>`:''}
+ return `<div class="phead"><strong>${DL[i]}, ${P.t}</strong><span>${P.s}</span></div>${S.day===1?`<div class="seg"><button data-plan="1a" aria-pressed="${S.plan==='1a'}">시장 + 코난 마을</button><button data-plan="1b" aria-pressed="${S.plan==='1b'}">시장 + 온천, 여유</button></div>`:''}
  <ol class="line">${P.items.map((a,n)=>{const p=by[a[1]];return `<li><button data-id="${p.id}"><span class="num" style="--c:${CATS[p.cat].c}">${n+1}</span><h3>${p.n}</h3><time>${a[0]}</time><p>${a[2]}</p></button></li>`}).join('')}</ol>${S.day<0?'<p class="foot">위에서 29일이나 30일을 누르면 그날 일정이 나와요.</p>':''}`}
-const TODO=['출발 전에 대게 집과 이자카야 전화 예약. 연말이라 자리가 빨리 차요','돗토리·마쓰에 패스 교환권을 한국에서 미리 사기','30일 JR 사카이선 시각표 다시 확인. 연말 휴일 시각표일 수 있어요','방풍 겉옷과 접이식 우산. 28~30일은 비나 눈 예보가 섞여 있어요','현금 챙기기. 카드가 안 되는 작은 식당이 있어요','온천용 샴푸·비누·수건'];
-function vInfo(){return `<div class="phead"><strong>동쪽 코스를 가면 패스가 이득이에요</strong><span>1인 기준, 2026년 12월 24일 조사</span></div>
- <div class="sum"><h3>돗토리·마쓰에 패스 3일권</h3><strong>4,000엔</strong><p>29일에 돗토리와 쿠라요시를 가면 특급만 약 6,520엔이라 패스가 약 2,500엔 이득이에요. 마쓰에 쪽만 가면 하루 1,130엔이라 살 필요가 없어요.</p><p>해외 판매 상품이에요. 한국에서 교환권을 사고 요나고역에서 여권을 보여주며 바꿔요. 사카이미나토역에서는 바꿀 수 없어요.</p></div>
+const TODO=['출발 전에 대게 집과 이자카야 전화 예약. 연말이라 자리가 빨리 차요','코난 박물관 입장권 온라인 예매 (29일, e-tix.jp/gamf)','28일 밤 구글 지도에서 수산물 직판센터 29일 영업 다시 확인','방풍 겉옷과 접이식 우산. 28~30일은 비나 눈 예보가 섞여 있어요','현금 챙기기. 카드가 안 되는 작은 식당이 있어요','온천용 샴푸·비누·수건'];
+function vInfo(){return `<div class="phead"><strong>지금 일정이면 패스는 안 사도 돼요</strong><span>1인 기준, 2026년 12월 24일 조사</span></div>
+ <div class="sum"><h3>사흘 열차 요금, 시장 + 코난 마을 기준</h3><strong>2,750엔</strong><p>공항 왕복 480엔, 사카이미나토를 거쳐 유라역까지 가는 1,500엔, 유라역에서 돌아오는 770엔이에요.</p><p>돗토리·마쓰에 패스는 4,000엔이에요. 돗토리 사구까지 특급으로 다녀올 때만 이득이고, 한국에서 교환권을 미리 사야 해요.</p></div>
  <h2>따로 살 때 요금</h2><table>
- <tr><td>공항 → 요나고역<small>JR 사카이선 34분</small></td><td>240엔</td></tr><tr><td>요나고역 → 사카이미나토역<small>JR 사카이선 44분</small></td><td>330엔</td></tr><tr><td>요나고역 → 돗토리역<small>특급 1시간 5분, 자유석</small></td><td>2,890엔</td></tr><tr><td>돗토리역 → 쿠라요시역<small>특급 약 30분, 자유석</small></td><td>1,440엔</td></tr><tr><td>쿠라요시역 → 요나고역<small>특급 약 34분, 자유석</small></td><td>약 2,190엔</td></tr><tr><td>돗토리역 ↔ 사구<small>버스 약 22분, 평일엔 패스 불가</small></td><td>편도 380엔</td></tr><tr><td>요나고역 → 야스기역<small>아다치 미술관 셔틀은 무료</small></td><td>200엔</td></tr><tr><td>요나고역 → 마쓰에역<small>보통열차 약 33분</small></td><td>510엔</td></tr></table>
+ <tr><td>공항 → 요나고역<small>JR 사카이선 34분</small></td><td>240엔</td></tr><tr><td>요나고역 → 사카이미나토역<small>JR 사카이선 44분</small></td><td>330엔</td></tr><tr><td>사카이미나토역 → 유라역<small>요나고역에서 환승</small></td><td>1,170엔</td></tr><tr><td>유라역 → 요나고역<small>보통열차 1시간 3분</small></td><td>770엔</td></tr><tr><td>요나고역 → 돗토리역<small>특급 1시간 5분, 자유석</small></td><td>2,890엔</td></tr><tr><td>돗토리역 → 쿠라요시역<small>특급 약 30분, 자유석</small></td><td>1,440엔</td></tr><tr><td>쿠라요시역 → 요나고역<small>특급 약 34분, 자유석</small></td><td>약 2,190엔</td></tr><tr><td>돗토리역 ↔ 사구<small>버스 약 22분, 평일엔 패스 불가</small></td><td>편도 380엔</td></tr><tr><td>요나고역 → 야스기역<small>아다치 미술관 셔틀은 무료</small></td><td>200엔</td></tr><tr><td>요나고역 → 마쓰에역<small>보통열차 약 33분</small></td><td>510엔</td></tr></table>
  <h2>택시</h2><p>기본요금 상한은 800엔(1.45km)이에요. 지도에 적힌 택시비는 거리로 어림한 값이라 조금 다를 수 있어요. 연말 밤에는 택시가 잘 안 잡히니 식당에 불러달라고 하세요.</p>
  <h2>떠나기 전에</h2><div class="todo">${TODO.map((t,i)=>`<label><input type="checkbox" data-todo="${i}" ${S.todo.has(i)?'checked':''}><span>${t}</span></label>`).join('')}</div>
  <p class="foot">영업시간은 공식 안내와 구글 지도를 12월 24일에 확인한 내용이에요. 연말에는 갑자기 바뀔 수 있으니 가기 전에 한 번 더 보세요. 지도는 보기 좋게 줄인 미니어처라 도시 사이 거리와 방향이 실제와 달라요. 찜과 체크는 이 기기에만 저장돼요.</p>`}
@@ -122,19 +127,20 @@ let W=null,tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.ad
 const setView=k=>{$$('#views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));if(k==='all'&&!wide.matches&&S.snap!=='peek'&&S.cat==='all'&&S.tab==='list')snap('peek');if(k)W?.view(k)};
 let keepTop=0;
 function select(id){if(!S.sel&&id)keepTop=body.scrollTop;S.sel=id;if(id){if(S.snap!=='half'&&!wide.matches)snap('half');setView('');W?.setRoute(id);W?.focus(id);render()}else{W?.setRoute(null);render();body.scrollTop=keepTop}}
+const ZV={all:'city'};
 const regionOf=c=>c==='star'&&shown().length&&shown().every(p=>p.area==='saka')||c==='market'?'saka':c==='meal'?'city':'all';
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.want){const s=S.want;s.has(d.want)?s.delete(d.want):s.add(d.want);save('want');render(true);const n=$(`[data-want="${d.want}"]`,body);n?.focus({preventScroll:true});return}
  if(d.been){const s=S.been;s.has(d.been)?s.delete(d.been):s.add(d.been);save('been');render(true);return}
  if(d.must){const s=S.must;s.has(d.must)?s.delete(d.must):s.add(d.must);save('must');toast(s.has(d.must)?'꼭 가기에 추가했어요':'꼭 가기에서 뺐어요');render(true);$(`[data-must="${d.must}"]`,body)?.focus({preventScroll:true});return}
- if(d.sub){S.sub=d.sub;return render()}if(d.id)return select(d.id);if('back'in d)return select(null);
- if(d.cat){S.cat=d.cat;S.sub='all';S.tab='list';if(S.sel){S.sel=null;W?.setRoute(null)}render();if(S.cat!=='all')setView(regionOf(S.cat));return}
+ if(d.sub||d.zone){const k=d.sub?'sub':'zone';S[k]=d[k];if(k==='zone')S.sub='all';const L=$$('.subs',body).map(e=>e.scrollLeft);render();$$('.subs',body).forEach((e,i)=>e.scrollLeft=k==='zone'&&i?0:L[i]);$(`[data-${k}="${S[k]}"]`,body)?.focus({preventScroll:true});if(k==='zone')setView(ZV[d.zone]||d.zone);return}if(d.id)return select(d.id);if('back'in d)return select(null);
+ if(d.cat){S.cat=d.cat;S.sub=S.zone='all';S.tab='list';if(S.sel){S.sel=null;W?.setRoute(null)}render();if(S.cat!=='all')setView(regionOf(S.cat));return}
  if(d.day){S.day=+d.day;if(S.tab==='plan'&&S.sel){S.sel=null;W?.setRoute(null)}render(!!S.sel);if(S.tab==='plan')planView();return}
  if(d.tab){S.tab=d.tab;if(S.sel){S.sel=null;W?.setRoute(null)}render();if(S.snap==='peek')snap('half');if(S.tab==='plan')planView();return}
  if(d.plan){S.plan=d.plan;store.set('plan',d.plan);render();planView();return}
  if('near'in d){S.near=!S.near;return render()}
  if(d.v){if(S.sel){S.sel=null;W?.setRoute(null);render()}return setView(d.v)}});
-const planView=()=>setView(S.day===1?(S.plan==='1a'?'east':'west'):S.day===2?'saka':'city');
+const planView=()=>setView(PLANS[planKey()].v||'city');
 body.addEventListener('change',e=>{const i=e.target.dataset?.todo;if(i===undefined)return;e.target.checked?S.todo.add(+i):S.todo.delete(+i);save('todo')});
 $('#share').onclick=async()=>{const u=location.origin+location.pathname+'#must='+[...S.must].join('.')+(S.want.size?'&pick='+[...S.want].join('.'):'');const data={title:'요나고 2박 3일 여행 지도',text:S.want.size?`내가 찜한 ${S.want.size}곳도 같이 보내요`:'같이 보면서 갈 곳 골라요',url:u};
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share(data);else{await navigator.clipboard.writeText(u);toast(S.want.size?`찜한 ${S.want.size}곳이 담긴 링크를 복사했어요`:'링크를 복사했어요')}}catch(e){if(e.name!=='AbortError')prompt('이 링크를 복사하세요',u)}};
